@@ -108,6 +108,8 @@ redirect_from:
   </div>
 </section>
 
+
+
 <!-- هر دسته: باکس با تم دیزنی + چند محصول + دکمه «نمایش بیشتر» (موبایل ۴، تبلت ۶، دسکتاپ ۹ عدد) -->
 {%- for slug in cat_slugs -%}
   {%- assign items = site.products | where: 'category', slug | sort: 'sort_id' | reverse -%}

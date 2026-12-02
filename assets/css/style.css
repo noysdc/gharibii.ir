@@ -1378,3 +1378,22 @@ html[data-theme="dark"] .out-of-stock-label{color:#ff8a7a !important}
 .add-to-cart-btn.is-soldout-btn svg{display:none}
 .card.is-soldout .card-img img{filter:grayscale(.75);opacity:.7}
 .card.is-soldout .card-badge{display:none}
+
+
+/* معرفی فروشگاه: دقیقاً هم‌عرض کل ردیف دو کارت دخترانه و پسرانه */
+.seo-intro{
+  display:block;
+  width:100%;
+  max-width:1120px;
+  box-sizing:border-box;
+  padding-inline:1rem;
+  margin:1.25rem auto 2rem;
+}
+.seo-intro .hero-lead{
+  display:block;
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  margin:0;
+  text-align:center;
+}
