@@ -55,8 +55,8 @@
         <div class="map-frame">
           <iframe
             title="موقعیت {{ site.title | escape }} روی نقشه"
-            src="https://maps.google.com/maps?q={{ site.map_lat }},{{ site.map_lng }}&amp;z=17&amp;hl=fa&amp;output=embed"
-            loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+            src="{{ site.map_embed_url }}"
+            loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
         <div class="map-bar">
           <span class="map-pin" aria-hidden="true">📍</span>

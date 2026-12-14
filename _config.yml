@@ -26,10 +26,11 @@ phone_e164: "+987644561403"
 address: "جزیره زیبای کیش — بازار عرب‌ها 🏝️"
 
 # ---------- نقشه ----------
-map_name: "فروشگاه غریبی"
-map_lat: 26.54233
-map_lng: 54.0193253
-map_url: "https://maps.app.goo.gl/YtjBNcVfiDYY33XC9"
+map_name: "فروشگاه غریبی کیش"
+map_lat: 26.573123577537316
+map_lng: 53.94992677491126
+map_url: "https://maps.app.goo.gl/v5WcCJcmb3f151zY8"
+map_embed_url: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d364.39894841901094!2d53.94992677491126!3d26.573123577537316!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e50ab16a890fc5f%3A0x20f0ba906666d44c!2z2YHYsdmI2LTar9in2Ycg2LrYsduM2KjbjA!5e0!3m2!1sen!2s!4v1797227196757!5m2!1sen!2s"
 
 # ---------- صفحه‌های ثابت ----------
 size_guide_url: "/size-guide/"
