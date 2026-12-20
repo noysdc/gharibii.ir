@@ -435,7 +435,7 @@
       payBox +
       (inv.note ? '<div class="inv-note" data-brk><b>یادداشت:</b> ' + esc(inv.note) + '</div>' : '') +
       '<div class="inv-foot" data-brk>' + (foot.length ? foot.join('<br>') + '<br>' : '') + 'با تشکر از اعتماد شما 🎀</div>' +
-      (inv.paid ? '<div class="inv-stamp paid" aria-hidden="true">پرداخت شد</div>' : (cancelled ? '<div class="inv-stamp cancelled" aria-hidden="true">باطل شد</div>' : (expired ? '<div class="inv-stamp" aria-hidden="true">منقضی شده</div>' : ''))) +
+      (inv.reversal ? '<div class="inv-stamp cancelled" aria-hidden="true">سفارش لغو شد</div>' : (inv.paid ? '<div class="inv-stamp paid" aria-hidden="true">پرداخت شد</div>' : (cancelled ? '<div class="inv-stamp cancelled" aria-hidden="true">باطل شد</div>' : (expired ? '<div class="inv-stamp" aria-hidden="true">منقضی شده</div>' : '')))) +
     '</div>';
   }
   function fixImages(root) {
