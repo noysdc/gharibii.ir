@@ -5,8 +5,8 @@ description: "پیراهن مجلسی با تم تکشاخ. مناسب جشن ت
 slug: "unicorn-formal-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/unicorn-formal-dress/"]
 webzi_id: 45354
