@@ -223,12 +223,14 @@
   function apiCreate(inv) { return apiCall('POST', '/api/invoices', remoteBody(inv), true).then(function (r) { return r.code; }); }
   function apiRevise(code, inv) { return apiCall('PUT', '/api/invoices/' + code, remoteBody(inv), true); }
   function apiSetPaid(code, paid) { return apiCall('PUT', '/api/invoices/' + code, { paid: paid ? { ref: paid.ref || '', at: paid.at } : null }, true); }
+  function apiCancel(code, reason) { return apiCall('POST', '/api/invoices/' + code + '/cancel', { reason: reason || '' }, true); }
+  function apiReverse(code, data) { return apiCall('POST', '/api/invoices/' + code + '/reverse', data || {}, true); }
   function apiGet(code) {
     return apiCall('GET', '/api/invoices/' + code).then(function (rec) {
       var inv = unpack(rec.tok);
       if (!inv) throw { status: 422 };
       inv.paid = rec.paid ? { ref: clip(rec.paid.ref, 40), at: Number(rec.paid.at) || inv.ts, via: rec.paid.via === 'zp' ? 'zp' : '' } : null;
-      inv.code = code; inv.rep = rec.rep || null;
+      inv.code = code; inv.rep = rec.rep || null; inv.cancelled = rec.cancelled || null; inv.reversal = rec.reversal || null;
       return inv;
     });
   }
@@ -318,7 +320,13 @@
     m += '💳 جمع کل: ' + money(t.total) + '\n';
     if (t.unpriced > 0) m += '⚠️ قیمت ' + nf(t.unpriced) + ' قلم با فروشنده هماهنگ می‌شود.\n';
     if (inv.note) m += '\n📝 ' + inv.note + '\n';
-    if (inv.paid) {
+    if (inv.cancelled) {
+      m += '\n🚫 این فاکتور باطل شده است' + (inv.cancelled.reason ? '. علت: ' + inv.cancelled.reason : '') + ' (' + fmtDate(inv.cancelled.at) + ')';
+    } else if (inv.reversal) {
+      var rf = inv.reversal.refund || {}, rfl = { not_refunded: 'انجام نشده', pending: 'در انتظار', partial: 'جزئی', refunded: 'کامل' };
+      m += '\n↩️ سفارش لغو شده است. وضعیت بازپرداخت: ' + (rfl[rf.status] || 'در حال بررسی') + (Number(rf.amount) > 0 ? ' — ' + money(Number(rf.amount)) : '') + '.';
+      m += '\n✅ پرداخت اولیه: ' + (inv.paid && inv.paid.ref ? 'کد پیگیری ' + inv.paid.ref : 'تأیید شده');
+    } else if (inv.paid) {
       m += '\n✅ پرداخت تأیید شد' + (inv.paid.ref ? '. کد پیگیری: ' + inv.paid.ref : '') + ' (' + fmtDate(inv.paid.at) + ')';
     } else {
       m += '\n⏳ در انتظار پرداخت. این فاکتور تا ' + fmtDate(inv.exp) + ' معتبر است و قیمت و موجودی نهایی پس از تأیید فروشنده قطعی می‌شود.';
@@ -330,7 +338,7 @@
   /* ---------- ظاهر فاکتور (همان ظاهر در صفحه، عکس و PDF) ---------- */
   function sheetHTML(inv, feed, o) {
     o = o || {};
-    var t = totals(inv), expired = isExpired(inv);
+    var t = totals(inv), expired = isExpired(inv), cancelled = !!inv.cancelled;
     var store = (feed && feed.store) || 'فروشگاه غریبی کیش';
     var seller = sellerKnown(feed, inv.sw);
     var rows = inv.items.map(function (it, i) {
@@ -382,7 +390,7 @@
 
     /* اطلاعات پرداخت داخل خود فاکتور (برای عکس/PDF که فروشنده می‌فرستد؛ صفحهٔ زندهٔ مشتری کادر پرداخت جدا دارد) */
     var bank = feed && feed.bank, bcard = bank ? String(bank.card || '').replace(/\D/g, '') : '', payBox = '';
-    if (!o.live && !inv.paid && !expired && /^\d{16}$/.test(bcard)) {
+    if (!o.live && !inv.paid && !cancelled && !expired && /^\d{16}$/.test(bcard)) {
       var fa10 = function (x) { return String(x).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(d)); }); };
       if (inv.pm === 'o') {
         payBox = '<div class="inv-cust" data-brk><div class="ic-title">روش پرداخت</div><div class="ic-row ic-wide"><b>پرداخت آنلاین از طریق لینک این فاکتور انجام می‌شود.</b></div></div>';
@@ -404,7 +412,11 @@
     if (contacts.length && !seller) foot.push('☎ ' + contacts.map(function (c) { return esc(c.name) + ' <span dir="ltr">' + esc(c.mobile) + '</span>'; }).join(' · '));
     if (feed && feed.address) foot.push(esc(feed.address));
 
-    var notice = inv.paid
+    var notice = cancelled
+      ? '<b>🚫 این فاکتور باطل شده است.</b><br>تاریخ ابطال: <b>' + esc(fmtDate(inv.cancelled.at)) + '</b>' + (inv.cancelled.reason ? '<br>علت: ' + esc(inv.cancelled.reason) : '')
+      : inv.reversal
+      ? '<b>↩️ سفارش این فاکتور لغو شده است.</b><br>وضعیت بازپرداخت: <b>' + esc(({not_refunded:'انجام نشده',pending:'در انتظار',partial:'جزئی',refunded:'کامل'})[(inv.reversal.refund || {}).status] || 'در حال بررسی') + '</b>' + (Number((inv.reversal.refund || {}).amount) > 0 ? '<br>مبلغ ثبت‌شده: <b>' + esc(money(Number(inv.reversal.refund.amount))) + '</b>' : '')
+      : inv.paid
       ? '<b>پرداخت این فاکتور تأیید شده است.</b><br>تاریخ تأیید: <b>' + esc(fmtDate(inv.paid.at)) + '</b>'
       : '<b>وضعیت: در انتظار پرداخت.</b><br>' + validLine +
         '<br>سفارش بعد از پرداخت و تأیید فروشنده ثبت می‌شود.' + (inv.rev > 1 ? ' این نسخهٔ ' + nf(inv.rev) + ' است؛ فقط آخرین نسخه معتبر است.' : '');
@@ -413,17 +425,17 @@
       '<div class="inv-head" data-brk>' +
         '<img class="h-logo" src="' + BASE + '/assets/images/gharibii-store-logo.webp" alt="" width="64" height="64" crossorigin="anonymous">' +
         '<div class="h-text"><div class="h-store">' + esc(store) + '</div><div class="h-title">فاکتور</div></div>' +
-        '<span class="h-status' + (inv.paid ? ' paid' : (expired ? ' late' : '')) + '">' + (inv.paid ? '✅ پرداخت‌شده' : (expired ? '⌛ مهلت تمام شده' : '⏳ در انتظار پرداخت')) + '</span>' +
+        '<span class="h-status' + (inv.reversal ? ' cancelled' : (inv.paid ? ' paid' : (cancelled ? ' cancelled' : (expired ? ' late' : '')))) + '">' + (inv.reversal ? '↩️ سفارش لغوشده' : (inv.paid ? '✅ پرداخت‌شده' : (cancelled ? '🚫 باطل‌شده' : (expired ? '⌛ مهلت تمام شده' : '⏳ در انتظار پرداخت'))) ) + '</span>' +
       '</div>' +
       '<div class="inv-meta" data-brk>' + meta + '</div>' +
       custBox +
-      '<div class="inv-notice' + (inv.paid ? ' is-paid' : '') + '" data-brk>' + notice + '</div>' +
+      '<div class="inv-notice' + (inv.reversal || cancelled ? ' is-cancelled' : (inv.paid ? ' is-paid' : '')) + '" data-brk>' + notice + '</div>' +
       '<div class="inv-rows">' + rows + '</div>' +
       '<div class="inv-totals" data-brk>' + totalRows + '</div>' +
       payBox +
       (inv.note ? '<div class="inv-note" data-brk><b>یادداشت:</b> ' + esc(inv.note) + '</div>' : '') +
       '<div class="inv-foot" data-brk>' + (foot.length ? foot.join('<br>') + '<br>' : '') + 'با تشکر از اعتماد شما 🎀</div>' +
-      (inv.paid ? '<div class="inv-stamp paid" aria-hidden="true">پرداخت شد</div>' : (expired ? '<div class="inv-stamp" aria-hidden="true">منقضی شده</div>' : '')) +
+      (inv.reversal ? '<div class="inv-stamp cancelled" aria-hidden="true">سفارش لغو شد</div>' : (inv.paid ? '<div class="inv-stamp paid" aria-hidden="true">پرداخت شد</div>' : (cancelled ? '<div class="inv-stamp cancelled" aria-hidden="true">باطل شد</div>' : (expired ? '<div class="inv-stamp" aria-hidden="true">منقضی شده</div>' : '')))) +
     '</div>';
   }
   function fixImages(root) {
@@ -883,7 +895,7 @@
     buildText: buildText, sheetHTML: sheetHTML, renderSheet: renderSheet, watchExpiry: watchExpiry,
     saveImage: saveImage, savePdf: savePdf, copyText: copyText, toast: toast, openWhatsApp: openWhatsApp,
     phoneToWa: phoneToWa, apiOn: apiOn, isCode: isCode, codeIn: codeIn, shortUrl: shortUrl, apiCreate: apiCreate, apiRevise: apiRevise,
-    apiSetPaid: apiSetPaid, apiGet: apiGet, apiReport: apiReport, apiPay: apiPay, apiList: apiList, apiCheck: apiCheck, apiPing: apiPing, apiReportNow: apiReportNow, mobileFa: mobileFa, storeMobiles: storeMobiles, storeContacts: storeContacts, nzs: nzs, hash6: hash6,
+    apiSetPaid: apiSetPaid, apiCancel: apiCancel, apiReverse: apiReverse, apiGet: apiGet, apiReport: apiReport, apiPay: apiPay, apiList: apiList, apiCheck: apiCheck, apiPing: apiPing, apiReportNow: apiReportNow, mobileFa: mobileFa, storeMobiles: storeMobiles, storeContacts: storeContacts, nzs: nzs, hash6: hash6,
     parseCustomerMessage: parseCustomerMessage, _makePdf: makePdf, _toCanvas: toCanvas
   };
 })(window);

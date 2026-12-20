@@ -42,6 +42,8 @@
   function noLabel() { return inv.no + (inv.rev > 1 ? ' (نسخه ' + G.nf(inv.rev) + ')' : ''); }
   function confirmText() {
     var t = G.totals(inv);
+    if (inv.cancelled) return 'سلام، فاکتور شماره ' + noLabel() + ' باطل شده است. لطفاً فاکتور جدید صادر کنید. 🙏';
+    if (inv.reversal) return 'سلام، سفارش مربوط به فاکتور شماره ' + noLabel() + ' لغو شده است. لطفاً درباره وضعیت بازپرداخت راهنمایی بفرمایید. 🙏';
     if (inv.paid) {
       return 'سلام، فاکتور شماره ' + inv.no + ' را دیدم. 🙏';
     }
@@ -54,6 +56,7 @@
   /* ---------- پرداخت آنلاین ---------- */
   function payBlock() {
     if (!inv || inv.paid) return '';
+    if (inv.cancelled) return 'این فاکتور باطل شده و امکان پرداخت آن وجود ندارد.';
     var t = G.totals(inv);
     if (G.isExpired(inv)) return 'مهلت پرداخت این فاکتور تمام شده؛ برای پرداخت، فاکتور جدید از فروشنده بگیرید.';
     if (t.unpriced > 0) return 'قیمت بعضی اقلام هنوز قطعی نیست؛ قبل از پرداخت با فروشنده هماهنگ کنید.';
@@ -69,7 +72,7 @@
     var pm = inv && inv.pm, showOn = (online || link) && pm !== 'c', showCard = hasBank && pm !== 'o';
     if (!showOn && !showCard) { showOn = online || link; showCard = hasBank; }
     online = online && showOn; link = link && showOn;
-    if (!inv || inv.paid || (!online && !link && !showCard)) { box.hidden = true; paintDividers(); return; }
+    if (!inv || inv.paid || inv.cancelled || (!online && !link && !showCard)) { box.hidden = true; paintDividers(); return; }
     var t = G.totals(inv), why = payBlock();
     box.hidden = false;
     paintDividers();
@@ -141,7 +144,7 @@
   function startPoll(code) {
     clearInterval(pollT);
     function check() {
-      if (!inv || inv.paid || document.visibilityState !== 'visible') return;
+      if (!inv || inv.paid || inv.cancelled || document.visibilityState !== 'visible') return;
       G.apiGet(code).then(function (i) {
         if (i.paid) { clearInterval(pollT); render(i); G.toast('پرداخت شما تأیید شد ✅'); }
       }, function () {});
@@ -167,16 +170,29 @@
   /* بنر وضعیت + جملهٔ زیر فاکتور + دکمهٔ تماس: بر اساس وضعیت فعلی (پرداخت‌شده / منقضی / منتظر پرداخت) */
   function paintStatus() {
     if (!inv) return;
-    var expired = !inv.paid && G.isExpired(inv);
+    var expired = !inv.paid && !inv.cancelled && G.isExpired(inv);
     $('v-pdf').classList.toggle('btn-primary', !!inv.paid);   /* بعد از پرداخت، ذخیرهٔ PDF مهم‌ترین کار مشتری است */
-    $('v-contact').hidden = !expired;
-    $('view-note').textContent = inv.paid
+    $('v-contact').hidden = !expired || !!inv.cancelled;
+    $('view-note').textContent = inv.cancelled
+      ? 'این فاکتور توسط فروشنده باطل شده است و دیگر امکان پرداخت آن وجود ندارد.'
+      : inv.reversal
+      ? 'سفارش این فاکتور لغو شده است. وضعیت بازپرداخت وجه در ادامه مشخص شده است.'
+      : inv.paid
       ? 'این فاکتور تأیید و پرداخت‌شده است. برای نگهداری، عکس یا PDF آن را ذخیره کنید.'
       : expired
         ? 'مهلت پرداخت تمام شده؛ برای قیمت و موجودی به‌روز، فاکتور جدید از فروشنده بگیرید.'
         : 'قیمت و موجودی نهایی با فروشنده هماهنگ می‌شود. بعد از پرداخت، فروشنده آن را تأیید می‌کند و فاکتور تأییدشده (با مهر «پرداخت شد») برایتان ارسال می‌شود.';
     state.hidden = true;
-    if (inv.paid) {
+    if (inv.cancelled) {
+      state.hidden = false; state.className = 'view-state bad';
+      state.textContent = 'این فاکتور باطل شده است 🚫 — برای ثبت سفارش با فروشنده تماس بگیرید.';
+    } else if (inv.reversal) {
+      var refundLabels = { not_refunded: 'هنوز انجام نشده', pending: 'در انتظار انجام', partial: 'به‌صورت جزئی', refunded: 'کامل انجام شده' };
+      var refund = inv.reversal.refund || {};
+      state.hidden = false; state.className = 'view-state bad';
+      state.textContent = 'سفارش لغو شده است. وضعیت بازپرداخت: ' + (refundLabels[refund.status] || 'در حال بررسی') +
+        (Number(refund.amount) > 0 ? ' — مبلغ ثبت‌شده: ' + G.money(Number(refund.amount)) : '') + '.';
+    } else if (inv.paid) {
       state.hidden = false; state.className = 'view-state';
       state.textContent = 'پرداخت این فاکتور تأیید شده است ✅ — می‌توانید PDF یا عکس آن را ذخیره کنید.';
     } else if (expired) {

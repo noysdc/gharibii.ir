@@ -224,7 +224,9 @@ async function paidArchive(env, ctx, code, rec, m, head) {
 const kvKey = (code) => 'inv:' + code;
 function metaOf(m) {
   return { ts: num(m.ts), exp: num(m.exp), total: num(m.total), n: num(m.n), no: clip(m.no, 40), cust: clip(m.cust, 40), paid: m.paid ? 1 : 0, pa: num(m.pa),
-    rv: num(m.rv), pv: m.pv ? 1 : 0, rf: clip(m.rf, 40), rp: num(m.rp), ck: m.ck ? 1 : 0 };     /* rv نسخه | pv پرداخت با درگاه | rf کد پیگیری | rp اعلام مشتری | ck بررسی‌شدهٔ فروشنده */
+    rv: num(m.rv), pv: m.pv ? 1 : 0, rf: clip(m.rf, 40), rp: num(m.rp), ck: m.ck ? 1 : 0,
+    cancelled: m.cancelled ? 1 : 0, ca: num(m.ca),
+    reversed: m.reversed ? 1 : 0, ra: num(m.ra), refundStatus: clip(m.refundStatus, 24), refundAmount: num(m.refundAmount), refundNote: clip(m.refundNote, 240), cr: clip(m.cr, 240), rr: clip(m.rr, 240) };     /* rv نسخه | pv پرداخت با درگاه | rf کد پیگیری | rp اعلام مشتری | ck بررسی‌شدهٔ فروشنده */
 }
 /* ماندگاری فاکتورها در KV (پیش‌فرض ۱۸۰ روز؛ با متغیر INVOICE_KEEP_DAYS قابل تغییر). متن فاکتورها در تلگرام پاک نمی‌شود. */
 const keepSec = (env) => Math.max(30, Number(env.INVOICE_KEEP_DAYS) || 180) * 86400;
@@ -278,10 +280,11 @@ async function listAll(env) {
 /* ---------- گزارش‌ها ---------- */
 function summarize(rows, nowSec) {
   const paid = rows.filter((r) => r.m.paid);
-  const open = rows.filter((r) => !r.m.paid && r.m.exp > nowSec);
-  const lost = rows.filter((r) => !r.m.paid && r.m.exp <= nowSec);
+  const cancelled = rows.filter((r) => r.m.cancelled);
+  const open = rows.filter((r) => !r.m.paid && !r.m.cancelled && r.m.exp > nowSec);
+  const lost = rows.filter((r) => !r.m.paid && !r.m.cancelled && r.m.exp <= nowSec);
   const sum = (a) => a.reduce((s, r) => s + (r.m.total || 0), 0);
-  return { n: rows.length, paid: paid.length, paidSum: sum(paid), open: open.length, openSum: sum(open), lost: lost.length, lostSum: sum(lost), allSum: sum(rows), avg: paid.length ? Math.round(sum(paid) / paid.length) : 0 };
+  return { n: rows.length, paid: paid.length, paidSum: sum(paid), open: open.length, openSum: sum(open), lost: lost.length, lostSum: sum(lost), cancelled: cancelled.length, cancelledSum: sum(cancelled), allSum: sum(rows), avg: paid.length ? Math.round(sum(paid) / paid.length) : 0 };
 }
 function reportText(title, s) {
   const rate = s.n ? Math.round((s.paid / s.n) * 100) : 0;
@@ -290,6 +293,7 @@ function reportText(title, s) {
     '✅ پرداخت‌شده: ' + fa(s.paid) + ' — ' + money(s.paidSum) + '\n' +
     '⏳ منتظر پرداخت: ' + fa(s.open) + ' — ' + money(s.openSum) + '\n' +
     '⌛ مهلت‌گذشته و پرداخت‌نشده: ' + fa(s.lost) + ' — ' + money(s.lostSum) + '\n' +
+    '🚫 باطل‌شده: ' + fa(s.cancelled || 0) + ' — ' + money(s.cancelledSum || 0) + '\n' +
     '📈 نرخ تبدیل: ٪' + fa(rate) + (s.paid ? '  |  میانگین فاکتور پرداخت‌شده: ' + money(s.avg) : '');
 }
 async function makeReport(env, period, now) {
@@ -329,13 +333,15 @@ async function createInvoice(req, env, ctx) {
 async function getInvoice(req, env, code) {
   const rec = await getRec(env, code);
   if (!rec) return reply(req, env, { error: 'not_found' }, 404);
-  return reply(req, env, { tok: rec.tok, paid: rec.paid || null, rep: rec.rep || null });
+  return reply(req, env, { tok: rec.tok, paid: rec.paid || null, rep: rec.rep || null, cancelled: rec.cancelled || null, reversal: rec.reversal || null });
 }
 
 async function updateInvoice(req, env, ctx, code) {
   const rec = await getRec(env, code);
   if (!rec) return reply(req, env, { error: 'not_found' }, 404);
+  if (rec.cancelled) return reply(req, env, { error: 'cancelled' }, 409);
   const b = await readJson(req);
+  if (rec.reversal && b && (b.paid !== undefined || b.tok !== undefined)) return reply(req, env, { error: 'reversal_locked' }, 409);
   if (!b) return reply(req, env, { error: 'bad_body' }, 400);
   const old = await env.INVOICES.getWithMetadata(kvKey(code));
   const m = metaOf(old.metadata || {});
@@ -359,9 +365,72 @@ async function updateInvoice(req, env, ctx, code) {
   return reply(req, env, { ok: true, paid: rec.paid || null });
 }
 
+
+async function cancelInvoice(req, env, ctx, code) {
+  const rec = await getRec(env, code);
+  if (!rec) return reply(req, env, { error: 'not_found' }, 404);
+  if (rec.paid) return reply(req, env, { error: 'already_paid' }, 409);
+  const b = (await readJson(req)) || {};
+  const old = await env.INVOICES.getWithMetadata(kvKey(code));
+  const m = metaOf(old && old.metadata || {});
+  const now = Math.floor(Date.now() / 1000);
+  const reason = clip(b.reason || '', 240);
+  if (!rec.cancelled) {
+    rec.cancelled = { at: now, reason: reason, reasonHistory: [{ at: now, reason: reason }] };
+    m.cancelled = 1; m.ca = now; m.cr = reason;
+    await putRec(env, code, rec, m);
+    notify(env, ctx, '🚫 فاکتور باطل شد\nفاکتور: ' + (m.no || code) + '\nمشتری: ' + (m.cust || '—') + '\nمبلغ: ' + money(m.total) + (reason ? '\nعلت: ' + reason : '') + '\n🔗 ' + linkOf(env, code));
+  } else if (reason !== String(rec.cancelled.reason || '')) {
+    rec.cancelled.reason = reason; m.cr = reason;
+    rec.cancelled.reasonHistory = Array.isArray(rec.cancelled.reasonHistory) ? rec.cancelled.reasonHistory : [{ at: num(rec.cancelled.at) || now, reason: String(rec.cancelled.reason || '') }];
+    rec.cancelled.reasonHistory.push({ at: now, reason: reason });
+    await putRec(env, code, rec, m);
+    notify(env, ctx, '✏️ علت ابطال فاکتور ویرایش شد\nفاکتور: ' + (m.no || code) + '\nعلت جدید: ' + (reason || '—') + '\n🔗 ' + linkOf(env, code));
+  }
+  return reply(req, env, { ok: true, cancelled: rec.cancelled });
+}
+
+async function reverseInvoice(req, env, ctx, code) {
+  const rec = await getRec(env, code);
+  if (!rec) return reply(req, env, { error: 'not_found' }, 404);
+  if (!rec.paid) return reply(req, env, { error: 'not_paid' }, 409);
+  if (rec.cancelled) return reply(req, env, { error: 'invoice_cancelled' }, 409);
+  const b = (await readJson(req)) || {};
+  const old = await env.INVOICES.getWithMetadata(kvKey(code));
+  const m = metaOf(old && old.metadata || {});
+  const now = Math.floor(Date.now() / 1000);
+  const total = num(m.total);
+  const status = ['not_refunded', 'pending', 'partial', 'refunded'].indexOf(b.refundStatus) >= 0 ? b.refundStatus : 'not_refunded';
+  const amount = Math.max(0, Math.round(Number(b.refundAmount) || 0));
+  if (amount > total) return reply(req, env, { error: 'refund_exceeds_total', total: total }, 400);
+  if (status === 'partial' && (amount <= 0 || amount >= total)) return reply(req, env, { error: 'invalid_partial_refund' }, 400);
+  if (status === 'refunded' && amount !== total) return reply(req, env, { error: 'refund_amount_mismatch' }, 400);
+  if (status === 'not_refunded' && amount !== 0) return reply(req, env, { error: 'refund_amount_mismatch' }, 400);
+  const reason = clip(b.reason || (rec.reversal && rec.reversal.reason) || '', 240);
+  const note = clip(b.refundNote || '', 240);
+  if (!reason) return reply(req, env, { error: 'reason_required' }, 400);
+  const prior = rec.reversal || null;
+  const reasonHistory = prior && Array.isArray(prior.reasonHistory) ? prior.reasonHistory.slice() : [];
+  if (!prior || reason !== prior.reason) reasonHistory.push({ at: now, reason: reason });
+  const refundHistory = prior && prior.refund && Array.isArray(prior.refund.history) ? prior.refund.history.slice() : [];
+  if (!prior || status !== prior.refund.status || amount !== prior.refund.amount || note !== prior.refund.note) {
+    refundHistory.push({ at: now, status: status, amount: amount, note: note });
+  }
+  rec.reversal = { at: prior ? prior.at : now, updatedAt: now, reason: reason, reasonHistory: reasonHistory,
+    refund: { status: status, amount: amount, note: note, history: refundHistory } };
+  m.reversed = 1; m.ra = rec.reversal.at; m.refundStatus = status; m.refundAmount = amount; m.rr = reason; m.refundNote = note;
+  await putRec(env, code, rec, m);
+  notify(env, ctx, (prior ? '✏️ اطلاعات لغو سفارش/بازپرداخت به‌روزرسانی شد' : '↩️ سفارشِ فاکتور پرداخت‌شده لغو شد') +
+    '\nفاکتور: ' + (m.no || code) + '\nمشتری: ' + (m.cust || '—') + '\nمبلغ پرداخت‌شده: ' + money(total) +
+    '\nعلت: ' + reason + '\nوضعیت بازپرداخت: ' + status + '\nمبلغ بازپرداخت: ' + money(amount) +
+    (note ? '\nتوضیح بازپرداخت: ' + note : '') + '\n🔗 ' + linkOf(env, code));
+  return reply(req, env, { ok: true, paid: rec.paid, reversal: rec.reversal });
+}
+
 async function reportPayment(req, env, ctx, code) {
   const rec = await getRec(env, code);
   if (!rec) return reply(req, env, { error: 'not_found' }, 404);
+  if (rec.cancelled) return reply(req, env, { error: 'cancelled' }, 409);
   if (rec.paid) return reply(req, env, { ok: true, already: true });
   const b = (await readJson(req)) || {};
   const now = Math.floor(Date.now() / 1000);
@@ -399,6 +468,7 @@ async function payStart(req, env, code) {
   const rec = old && old.value;
   if (!rec) return reply(req, env, { error: 'not_found' }, 404);
   const m = metaOf(old.metadata || {});
+  if (rec.cancelled) return reply(req, env, { error: 'cancelled' }, 409);
   if (rec.paid) return reply(req, env, { error: 'already_paid' }, 409);
   if (m.exp && Math.floor(Date.now() / 1000) >= m.exp) return reply(req, env, { error: 'expired' }, 410);
   if (!m.total || m.total < 1000) return reply(req, env, { error: 'bad_amount' }, 400);
@@ -410,6 +480,9 @@ async function payStart(req, env, code) {
   });
   const au = r && r.data && r.data.code === 100 ? String(r.data.authority || '') : '';
   if (!au) return reply(req, env, { error: 'gateway_error' }, 502);
+  /* اگر در زمان درخواست درگاه فاکتور باطل شده باشد، authority را به مشتری تحویل نده. */
+  const latest = await getRec(env, code);
+  if (!latest || latest.cancelled) return reply(req, env, { error: latest ? 'cancelled' : 'not_found' }, latest ? 409 : 404);
   rec.pay = { au: au, at: Math.floor(Date.now() / 1000) };
   await putRec(env, code, rec, old.metadata || {});
   return reply(req, env, { url: 'https://payment.zarinpal.com/pg/StartPay/' + au });
@@ -430,6 +503,14 @@ async function payCallback(req, env, ctx, url) {
   const c = v && v.data && v.data.code;
   if (c !== 100 && c !== 101) return back(false);
   const now = Math.floor(Date.now() / 1000);
+  if (rec.cancelled) {
+    if (!rec.latePaid) {
+      rec.latePaid = { ref: clip(v.data.ref_id, 40), at: now, via: 'zp' };
+      await putRec(env, code, rec, m);
+      notify(env, ctx, '⚠️ پرداخت آنلاین پس از ابطال فاکتور ثبت شد؛ بررسی دستی و احتمال بازپرداخت لازم است.\nفاکتور: ' + (m.no || code) + '\nمبلغ: ' + money(m.total) + '\nکد پیگیری: ' + rec.latePaid.ref + '\n🔗 ' + linkOf(env, code));
+    }
+    return back(false);
+  }
   rec.paid = { ref: clip(v.data.ref_id, 40), at: now, via: 'zp' };
   m.paid = 1; m.pa = now; m.pv = 1; m.rf = rec.paid.ref;
   await putRec(env, code, rec, m);
@@ -696,11 +777,16 @@ export default {
         return reply(req, env, { text: text, sent: sent });
       }
       if (path === '/pay/callback' && req.method === 'GET') return await payCallback(req, env, ctx, url);
-      const m = path.match(/^\/invoices\/([^/]+)(\/report|\/pay|\/check)?$/);
+      const m = path.match(/^\/invoices\/([^/]+)(\/report|\/pay|\/check|\/cancel|\/reverse)?$/);
       if (m) {
         const code = m[1];
         if (!CODE_RE.test(code)) return reply(req, env, { error: 'bad_code' }, 400);
         if (m[2] === '/pay') { if (req.method === 'POST') return await payStart(req, env, code); }
+        else if (m[2] === '/cancel' || m[2] === '/reverse') {
+          if (req.method !== 'POST') return reply(req, env, { error: 'not_found' }, 404);
+          if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
+          return m[2] === '/reverse' ? await reverseInvoice(req, env, ctx, code) : await cancelInvoice(req, env, ctx, code);
+        }
         else if (m[2] === '/check') {
           if (req.method !== 'PUT') return reply(req, env, { error: 'not_found' }, 404);
           if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);

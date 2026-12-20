@@ -821,3 +821,9 @@ html[data-theme="dark"]{--sd-line:rgba(143,224,232,.32);--sd-dot:#5fd0dc;--sd-gl
     column-gap:16px;
   }
 }
+
+
+/* وضعیت فاکتور باطل‌شده */
+.h-chip.h-cancelled,.h-status.cancelled{background:rgba(192,40,62,.12);border-color:rgba(192,40,62,.42);color:var(--bad)}
+.inv-notice.is-cancelled{border-color:rgba(192,40,62,.45);color:var(--bad)}
+.inv-stamp.cancelled{color:var(--bad);border-color:var(--bad)}
