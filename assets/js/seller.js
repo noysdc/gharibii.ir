@@ -510,6 +510,7 @@
   }
   function loadInvoice(inv, code) {
     if (inv && inv.cancelled) { G.toast('این فاکتور باطل شده و قابل ویرایش نیست.'); return; }
+    if (inv && inv.reversal) { G.toast('سفارش این فاکتور لغو شده و امکان ساخت فاکتور مکمل از آن وجود ندارد.'); return; }
     var supp = !!inv.paid;
     if (supp) inv = { no: inv.no, cust: inv.cust, addr: inv.addr, ph: inv.ph, sw: inv.sw, fee: feed ? feed.fee : 0, disc: 0, pm: inv.pm || '', note: G.clip('مکمل فاکتور ' + inv.no, 300), items: [] };
     st.editNo = supp ? '' : inv.no; st.rev = supp ? 0 : (inv.rev || 1); st.code = supp ? '' : (code || inv.code || '');
