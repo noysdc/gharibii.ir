@@ -43,6 +43,7 @@
   function confirmText() {
     var t = G.totals(inv);
     if (inv.cancelled) return 'سلام، فاکتور شماره ' + noLabel() + ' باطل شده است. لطفاً فاکتور جدید صادر کنید. 🙏';
+    if (inv.reversal) return 'سلام، سفارش مربوط به فاکتور شماره ' + noLabel() + ' لغو شده است. لطفاً درباره وضعیت بازپرداخت راهنمایی بفرمایید. 🙏';
     if (inv.paid) {
       return 'سلام، فاکتور شماره ' + inv.no + ' را دیدم. 🙏';
     }
