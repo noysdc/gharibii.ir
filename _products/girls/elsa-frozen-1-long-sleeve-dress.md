@@ -5,8 +5,8 @@ description: "لباس با تم السا. انتخابی عالی برای تو
 slug: "elsa-frozen-1-long-sleeve-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_10"
+price: "4998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/elsa-frozen-1-long-sleeve-dress/"]
 webzi_id: 45343
