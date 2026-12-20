@@ -226,7 +226,7 @@ function metaOf(m) {
   return { ts: num(m.ts), exp: num(m.exp), total: num(m.total), n: num(m.n), no: clip(m.no, 40), cust: clip(m.cust, 40), paid: m.paid ? 1 : 0, pa: num(m.pa),
     rv: num(m.rv), pv: m.pv ? 1 : 0, rf: clip(m.rf, 40), rp: num(m.rp), ck: m.ck ? 1 : 0,
     cancelled: m.cancelled ? 1 : 0, ca: num(m.ca),
-    reversed: m.reversed ? 1 : 0, ra: num(m.ra), refundStatus: clip(m.refundStatus, 24), refundAmount: num(m.refundAmount) };     /* rv نسخه | pv پرداخت با درگاه | rf کد پیگیری | rp اعلام مشتری | ck بررسی‌شدهٔ فروشنده */
+    reversed: m.reversed ? 1 : 0, ra: num(m.ra), refundStatus: clip(m.refundStatus, 24), refundAmount: num(m.refundAmount), cr: clip(m.cr, 240), rr: clip(m.rr, 240) };     /* rv نسخه | pv پرداخت با درگاه | rf کد پیگیری | rp اعلام مشتری | ck بررسی‌شدهٔ فروشنده */
 }
 /* ماندگاری فاکتورها در KV (پیش‌فرض ۱۸۰ روز؛ با متغیر INVOICE_KEEP_DAYS قابل تغییر). متن فاکتورها در تلگرام پاک نمی‌شود. */
 const keepSec = (env) => Math.max(30, Number(env.INVOICE_KEEP_DAYS) || 180) * 86400;
@@ -376,11 +376,11 @@ async function cancelInvoice(req, env, ctx, code) {
   const reason = clip(b.reason || '', 240);
   if (!rec.cancelled) {
     rec.cancelled = { at: now, reason: reason, reasonHistory: [{ at: now, reason: reason }] };
-    m.cancelled = 1; m.ca = now;
+    m.cancelled = 1; m.ca = now; m.cr = reason;
     await putRec(env, code, rec, m);
     notify(env, ctx, '🚫 فاکتور باطل شد\\nفاکتور: ' + (m.no || code) + '\\nمشتری: ' + (m.cust || '—') + '\\nمبلغ: ' + money(m.total) + (reason ? '\\nعلت: ' + reason : '') + '\\n🔗 ' + linkOf(env, code));
   } else if (reason !== String(rec.cancelled.reason || '')) {
-    rec.cancelled.reason = reason;
+    rec.cancelled.reason = reason; m.cr = reason;
     rec.cancelled.reasonHistory = Array.isArray(rec.cancelled.reasonHistory) ? rec.cancelled.reasonHistory : [{ at: num(rec.cancelled.at) || now, reason: String(rec.cancelled.reason || '') }];
     rec.cancelled.reasonHistory.push({ at: now, reason: reason });
     await putRec(env, code, rec, m);
@@ -417,7 +417,7 @@ async function reverseInvoice(req, env, ctx, code) {
   }
   rec.reversal = { at: prior ? prior.at : now, updatedAt: now, reason: reason, reasonHistory: reasonHistory,
     refund: { status: status, amount: amount, note: note, history: refundHistory } };
-  m.reversed = 1; m.ra = rec.reversal.at; m.refundStatus = status; m.refundAmount = amount;
+  m.reversed = 1; m.ra = rec.reversal.at; m.refundStatus = status; m.refundAmount = amount; m.rr = reason;
   await putRec(env, code, rec, m);
   notify(env, ctx, (prior ? '✏️ اطلاعات لغو سفارش/بازپرداخت به‌روزرسانی شد' : '↩️ سفارشِ فاکتور پرداخت‌شده لغو شد') +
     '\\nفاکتور: ' + (m.no || code) + '\\nمشتری: ' + (m.cust || '—') + '\\nمبلغ پرداخت‌شده: ' + money(total) +
