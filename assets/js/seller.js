@@ -707,6 +707,7 @@
         if (!Number.isFinite(amount) || amount < 0 || amount > Number(vx.total || 0)) { G.toast('مبلغ بازپرداخت معتبر نیست یا از مبلغ فاکتور بیشتر است.'); return; }
         var note = window.prompt('توضیح بازپرداخت (اختیاری):', oldRefund.note || '');
         if (note === null) return;
+        if (!window.confirm('لغو سفارش و ثبت/به‌روزرسانی وضعیت بازپرداخت فاکتور ' + vx.no + ' انجام شود؟')) return;
         reverse.disabled = true; reverse.textContent = 'در حال ثبت…';
         G.apiReverse(vx.code, { reason: whyPaid, refundStatus: statuses[stNum], refundAmount: amount, refundNote: note }).then(function () {
           G.toast('اطلاعات لغو سفارش و بازپرداخت ثبت شد.'); syncList();
