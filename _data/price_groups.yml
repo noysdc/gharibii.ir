@@ -22,7 +22,7 @@
 groups:
   tier_1:
     label: "28 محصول هم‌قیمت"
-    price: 5998000
+    price: 7598000
     # old_price: 
     # badge: ""
 
@@ -40,7 +40,7 @@ groups:
 
   tier_4:
     label: "12 محصول هم‌قیمت"
-    price: 4998000
+    price: 5998000
     # old_price: 
     # badge: ""
 
