@@ -435,7 +435,7 @@
     var h = readHist(), host = $('history');
     if (!h.length) { host.innerHTML = '<p class="muted empty">هنوز فاکتوری نساخته‌اید.</p>'; if ($('hist-count')) $('hist-count').textContent = G.nf(0); if ($('hist-dot')) $('hist-dot').hidden = true; return; }
     var now = Math.floor(Date.now() / 1000);
-    var todo = h.filter(function (x) { return !x.cancelled && ((x.paid && x.pvia === 'zp' && !x.ok) || (!x.paid && x.rep && now < x.exp + 86400 * 3)); }).length;
+    var todo = h.filter(function (x) { return !x.cancelled && !x.reversed && ((x.paid && x.pvia === 'zp' && !x.ok) || (!x.paid && x.rep && now < x.exp + 86400 * 3)); }).length;
     var banner = todo ? '<p class="h-todo">🔔 ' + G.nf(todo) + ' فاکتور منتظر بررسی شماست</p>' : '';
     var cnt = $('hist-count'); if (cnt) cnt.textContent = G.nf(h.length);
     var dot = $('hist-dot'); if (dot) dot.hidden = !todo;
@@ -696,14 +696,14 @@
         var whyPaid = window.prompt('علت لغو سفارش:', oldRev.reason || '');
         if (whyPaid === null || !whyPaid.trim()) return;
         var oldRefund = oldRev.refund || {};
-        var stInput = window.prompt('وضعیت بازپرداخت را وارد کنید:\\n0 = انجام نشده\\n1 = در انتظار\\n2 = جزئی\\n3 = کامل', ({not_refunded:'0',pending:'1',partial:'2',refunded:'3'}[vx.refundStatus] || '0'));
+        var stInput = window.prompt('وضعیت بازپرداخت را وارد کنید:\n0 = انجام نشده\n1 = در انتظار\n2 = جزئی\n3 = کامل', ({not_refunded:'0',pending:'1',partial:'2',refunded:'3'}[vx.refundStatus] || '0'));
         if (stInput === null) return;
         var statuses = ['not_refunded','pending','partial','refunded'], stNum = Number(stInput);
-        if (!/^\\d$/.test(stInput.trim()) || stNum < 0 || stNum > 3) { G.toast('وضعیت بازپرداخت معتبر نیست.'); return; }
+        if (!/^\d$/.test(stInput.trim()) || stNum < 0 || stNum > 3) { G.toast('وضعیت بازپرداخت معتبر نیست.'); return; }
         var defaultAmount = oldRefund.amount != null ? oldRefund.amount : (vx.refundAmount || 0);
         var amountText = window.prompt('مبلغ بازپرداخت‌شده/در انتظار (تومان):', String(defaultAmount));
         if (amountText === null) return;
-        var amount = Number(G.normDigits(amountText).replace(/[,،\\s]/g, ''));
+        var amount = Number(G.normDigits(amountText).replace(/[,،\s]/g, ''));
         if (!Number.isFinite(amount) || amount < 0 || amount > Number(vx.total || 0)) { G.toast('مبلغ بازپرداخت معتبر نیست یا از مبلغ فاکتور بیشتر است.'); return; }
         var note = window.prompt('توضیح بازپرداخت (اختیاری):', oldRefund.note || '');
         if (note === null) return;
