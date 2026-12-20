@@ -415,7 +415,7 @@
     var notice = cancelled
       ? '<b>🚫 این فاکتور باطل شده است.</b><br>تاریخ ابطال: <b>' + esc(fmtDate(inv.cancelled.at)) + '</b>' + (inv.cancelled.reason ? '<br>علت: ' + esc(inv.cancelled.reason) : '')
       : inv.reversal
-      ? '<b>↩️ سفارش این فاکتور لغو شده است.</b><br>وضعیت بازپرداخت: <b>' + esc(({not_refunded:'انجام نشده',pending:'در انتظار',partial:'جزئی',refunded:'کامل'})[(inv.reversal.refund || {}).status] || 'در حال بررسی') + '</b>'
+      ? '<b>↩️ سفارش این فاکتور لغو شده است.</b><br>وضعیت بازپرداخت: <b>' + esc(({not_refunded:'انجام نشده',pending:'در انتظار',partial:'جزئی',refunded:'کامل'})[(inv.reversal.refund || {}).status] || 'در حال بررسی') + '</b>' + (Number((inv.reversal.refund || {}).amount) > 0 ? '<br>مبلغ ثبت‌شده: <b>' + esc(money(Number(inv.reversal.refund.amount))) + '</b>' : '')
       : inv.paid
       ? '<b>پرداخت این فاکتور تأیید شده است.</b><br>تاریخ تأیید: <b>' + esc(fmtDate(inv.paid.at)) + '</b>'
       : '<b>وضعیت: در انتظار پرداخت.</b><br>' + validLine +
@@ -429,7 +429,7 @@
       '</div>' +
       '<div class="inv-meta" data-brk>' + meta + '</div>' +
       custBox +
-      '<div class="inv-notice' + (inv.paid ? ' is-paid' : (cancelled ? ' is-cancelled' : '')) + '" data-brk>' + notice + '</div>' +
+      '<div class="inv-notice' + (inv.reversal || cancelled ? ' is-cancelled' : (inv.paid ? ' is-paid' : '')) + '" data-brk>' + notice + '</div>' +
       '<div class="inv-rows">' + rows + '</div>' +
       '<div class="inv-totals" data-brk>' + totalRows + '</div>' +
       payBox +
