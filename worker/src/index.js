@@ -376,7 +376,7 @@ async function cancelInvoice(req, env, ctx, code) {
   rec.cancelled = { at: now, reason: clip(b.reason || '', 240) };
   m.cancelled = 1; m.ca = now;
   await putRec(env, code, rec, m);
-  notify(env, ctx, '🚫 فاکتور باطل شد\\nفاکتور: ' + (m.no || code) + '\\nمشتری: ' + (m.cust || '—') + '\\nمبلغ: ' + money(m.total) + (rec.cancelled.reason ? '\\nعلت: ' + rec.cancelled.reason : '') + '\\n🔗 ' + linkOf(env, code));
+  notify(env, ctx, '🚫 فاکتور باطل شد\nفاکتور: ' + (m.no || code) + '\nمشتری: ' + (m.cust || '—') + '\nمبلغ: ' + money(m.total) + (rec.cancelled.reason ? '\nعلت: ' + rec.cancelled.reason : '') + '\n🔗 ' + linkOf(env, code));
   return reply(req, env, { ok: true, cancelled: rec.cancelled });
 }
 
@@ -457,7 +457,7 @@ async function payCallback(req, env, ctx, url) {
     if (!rec.latePaid) {
       rec.latePaid = { ref: clip(v.data.ref_id, 40), at: now, via: 'zp' };
       await putRec(env, code, rec, m);
-      notify(env, ctx, '⚠️ پرداخت آنلاین پس از ابطال فاکتور ثبت شد؛ بررسی دستی و احتمال بازپرداخت لازم است.\\nفاکتور: ' + (m.no || code) + '\\nمبلغ: ' + money(m.total) + '\\nکد پیگیری: ' + rec.latePaid.ref + '\\n🔗 ' + linkOf(env, code));
+      notify(env, ctx, '⚠️ پرداخت آنلاین پس از ابطال فاکتور ثبت شد؛ بررسی دستی و احتمال بازپرداخت لازم است.\nفاکتور: ' + (m.no || code) + '\nمبلغ: ' + money(m.total) + '\nکد پیگیری: ' + rec.latePaid.ref + '\n🔗 ' + linkOf(env, code));
     }
     return back(false);
   }
