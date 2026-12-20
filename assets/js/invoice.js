@@ -224,12 +224,13 @@
   function apiRevise(code, inv) { return apiCall('PUT', '/api/invoices/' + code, remoteBody(inv), true); }
   function apiSetPaid(code, paid) { return apiCall('PUT', '/api/invoices/' + code, { paid: paid ? { ref: paid.ref || '', at: paid.at } : null }, true); }
   function apiCancel(code, reason) { return apiCall('POST', '/api/invoices/' + code + '/cancel', { reason: reason || '' }, true); }
+  function apiReverse(code, data) { return apiCall('POST', '/api/invoices/' + code + '/reverse', data || {}, true); }
   function apiGet(code) {
     return apiCall('GET', '/api/invoices/' + code).then(function (rec) {
       var inv = unpack(rec.tok);
       if (!inv) throw { status: 422 };
       inv.paid = rec.paid ? { ref: clip(rec.paid.ref, 40), at: Number(rec.paid.at) || inv.ts, via: rec.paid.via === 'zp' ? 'zp' : '' } : null;
-      inv.code = code; inv.rep = rec.rep || null; inv.cancelled = rec.cancelled || null;
+      inv.code = code; inv.rep = rec.rep || null; inv.cancelled = rec.cancelled || null; inv.reversal = rec.reversal || null;
       return inv;
     });
   }
