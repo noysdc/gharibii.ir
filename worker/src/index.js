@@ -384,7 +384,7 @@ function reportText(title, s, e) {
   return '📊 ' + title + '\n\n' +
     '【فاکتورهای صادرشده در این دوره】\n' +
     '🧾 تعداد فاکتور: ' + fa(s.n) + ' — ' + money(s.allSum) + '\n' +
-    '✅ پرداخت‌شده در وضعیت فعلی: ' + fa(s.paid) + ' — ' + money(s.paidSum) + '\n' +
+    '✅ پرداخت‌شده در وضعیت فعلی (شامل سفارش‌های لغوشده): ' + fa(s.paid) + ' — ' + money(s.paidSum) + '\n' +
     '⏳ منتظر پرداخت: ' + fa(s.open) + ' — ' + money(s.openSum) + '\n' +
     '⌛ منقضی و پرداخت‌نشده: ' + fa(s.lost) + ' — ' + money(s.lostSum) + '\n' +
     '🚫 باطل‌شده پیش از پرداخت: ' + fa(s.cancelled) + ' — ' + money(s.cancelledSum) + '\n' +
@@ -394,7 +394,7 @@ function reportText(title, s, e) {
     '💳 پرداخت تأییدشده: ' + fa(e.paidCount) + ' — ' + money(e.gross) + '\n' +
     '↩️ سفارش لغوشده پس از پرداخت: ' + fa(e.reversedCount) + '\n' +
     '💸 بازپرداخت ثبت‌شده/انجام‌شده: ' + fa(e.refundCount) + ' — ' + money(e.refundAmount) + '\n' +
-    '🕓 درخواست بازپرداخت در انتظار: ' + fa(e.pendingCount) + ' — ' + money(e.pendingAmount) + '\n' +
+    '🕓 درخواست بازپرداخت با وضعیت انتظار هنگام ثبت: ' + fa(e.pendingCount) + ' — ' + money(e.pendingAmount) + '\n' +
     '🚫 ابطال فاکتور پرداخت‌نشده: ' + fa(e.cancelledCount) + ' — ' + money(e.cancelledSum) + '\n' +
     '📉 خالص جریان وجه این دوره: ' + money(e.net);
 }
