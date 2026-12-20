@@ -452,7 +452,8 @@
       var online = x.paid && x.pvia === 'zp';
       var attn = !cancelled && ((online && !x.ok) || (!x.paid && x.rep && !exp));
       /* نشان وضعیت: یک برچسب رنگی به‌جای جملهٔ طولانی */
-      var st = online ? (x.ok ? ['ok', '✅ پرداخت آنلاین · بررسی‌شده'] : ['warn', '🔔 پرداخت آنلاین · منتظر بررسی شما'])
+      var st = x.reversed ? ['cancelled', '↩️ سفارش لغوشده · بازپرداخت ' + ({not_refunded:'نشده',pending:'در انتظار',partial:'جزئی',refunded:'کامل'}[x.refundStatus] || 'ثبت‌نشده')]
+        : online ? (x.ok ? ['ok', '✅ پرداخت آنلاین · بررسی‌شده'] : ['warn', '🔔 پرداخت آنلاین · منتظر بررسی شما'])
         : x.paid ? ['ok', '✅ پرداخت‌شده']
         : cancelled ? ['cancelled', '🚫 باطل‌شده']
         : exp ? ['off', '⌛ منقضی']
@@ -469,6 +470,8 @@
         '<div class="h-info"><span class="h-amount">' + G.money(x.total) + '</span>' + (meta ? '<small>' + meta + '</small>' : '') + extra + '</div>' +
         '<div class="h-actions">' + pay +
           (cancelled ? '' : '<button type="button" class="btn small" data-hopen="' + i + '" title="' + (x.paid ? 'ساخت فاکتور مکمل برای اقلام جدید (فاکتور پرداخت‌شده تغییر نمی‌کند)' : 'ویرایش و ساخت نسخهٔ بعدی') + '">' + (x.paid ? '＋ فاکتور مکمل' : '✎ ویرایش') + '</button>') +
+          (cancelled && x.code ? '<button type="button" class="btn small" data-hreason="' + i + '">✎ ویرایش علت ابطال</button>' : '') +
+          (x.paid && x.code ? '<button type="button" class="btn small btn-danger" data-hreverse="' + i + '">' + (x.reversed ? '✎ ویرایش لغو/بازپرداخت' : '↩️ لغو سفارش و ثبت بازپرداخت') + '</button>' : '') +
           (!x.paid && !cancelled && !exp && x.code ? '<button type="button" class="btn small btn-danger" data-hcancel="' + i + '">🚫 ابطال فاکتور</button>' : '') +
           '<button type="button" class="btn small btn-ghost" data-hcopy="' + i + '">🔗 کپی لینک</button>' +
           '<button type="button" class="x" data-hdel="' + i + '" aria-label="حذف از لیست">✕</button>' +
@@ -490,11 +493,12 @@
         if (hid.indexOf(m.code) >= 0) return;
         var x = byCode[m.code], isNew = !x;
         if (!x) { x = { no: m.no, code: m.code, tok: '' }; h.push(x); byCode[m.code] = x; changed = true; }
-        var before = JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt]);
+        var before = JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt, x.reversed, x.refundStatus, x.refundAmount]);
         var was = !!x.paid;
         x.no = m.no || x.no; x.rev = m.rv || x.rev || 1; x.ts = m.ts || x.ts; x.exp = m.exp || x.exp; x.cust = m.cust || x.cust || ''; x.total = m.total || x.total;
         x.paid = !!m.paid; x.pvia = m.pv ? 'zp' : ''; x.pref = m.rf || ''; x.rep = m.rp || 0; x.ok = !!m.ck; x.cancelled = !!m.cancelled; x.cancelAt = m.ca || 0;
-        if (before !== JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt])) changed = true;
+        x.reversed = !!m.reversed; x.refundStatus = m.refundStatus || ''; x.refundAmount = Number(m.refundAmount) || 0;
+        if (before !== JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt, x.reversed, x.refundStatus, x.refundAmount])) changed = true;
         if (m.pv && !was && !isNew) fresh.push(x.no);
       });
       if (changed) {
@@ -675,6 +679,44 @@
       var h = readHist();
       var o = e.target.closest('[data-hopen]'), c = e.target.closest('[data-hcopy]'), d = e.target.closest('[data-hdel]'), pd = e.target.closest('[data-hpaid]');
       var ok = e.target.closest('[data-hok]'), cancel = e.target.closest('[data-hcancel]');
+      var reasonEdit = e.target.closest('[data-hreason]'), reverse = e.target.closest('[data-hreverse]');
+      if (reasonEdit) {
+        var rx = h[Number(reasonEdit.getAttribute('data-hreason'))];
+        if (!rx || !rx.code || !G.apiOn()) return;
+        var why = window.prompt('علت جدید ابطال فاکتور:', rx.cancelReason || '');
+        if (why === null) return;
+        reasonEdit.disabled = true;
+        G.apiCancel(rx.code, why).then(function () { G.toast('علت ابطال به‌روزرسانی شد.'); syncList(); }, function () { G.toast('ویرایش علت انجام نشد.'); reasonEdit.disabled = false; });
+        return;
+      }
+      if (reverse) {
+        var vx = h[Number(reverse.getAttribute('data-hreverse'))];
+        if (!vx || !vx.code || !G.apiOn()) return;
+        var oldRev = vx.reversal || {};
+        var whyPaid = window.prompt('علت لغو سفارش:', oldRev.reason || '');
+        if (whyPaid === null || !whyPaid.trim()) return;
+        var oldRefund = oldRev.refund || {};
+        var stInput = window.prompt('وضعیت بازپرداخت را وارد کنید:\\n0 = انجام نشده\\n1 = در انتظار\\n2 = جزئی\\n3 = کامل', ({not_refunded:'0',pending:'1',partial:'2',refunded:'3'}[vx.refundStatus] || '0'));
+        if (stInput === null) return;
+        var statuses = ['not_refunded','pending','partial','refunded'], stNum = Number(stInput);
+        if (!/^\\d$/.test(stInput.trim()) || stNum < 0 || stNum > 3) { G.toast('وضعیت بازپرداخت معتبر نیست.'); return; }
+        var defaultAmount = oldRefund.amount != null ? oldRefund.amount : (vx.refundAmount || 0);
+        var amountText = window.prompt('مبلغ بازپرداخت‌شده/در انتظار (تومان):', String(defaultAmount));
+        if (amountText === null) return;
+        var amount = Number(G.normDigits(amountText).replace(/[,،\\s]/g, ''));
+        if (!Number.isFinite(amount) || amount < 0 || amount > Number(vx.total || 0)) { G.toast('مبلغ بازپرداخت معتبر نیست یا از مبلغ فاکتور بیشتر است.'); return; }
+        var note = window.prompt('توضیح بازپرداخت (اختیاری):', oldRefund.note || '');
+        if (note === null) return;
+        reverse.disabled = true; reverse.textContent = 'در حال ثبت…';
+        G.apiReverse(vx.code, { reason: whyPaid, refundStatus: statuses[stNum], refundAmount: amount, refundNote: note }).then(function () {
+          G.toast('اطلاعات لغو سفارش و بازپرداخت ثبت شد.'); syncList();
+        }, function (err) {
+          var msg = err && err.data && err.data.error;
+          G.toast(msg === 'refund_exceeds_total' ? 'مبلغ بازپرداخت از مبلغ فاکتور بیشتر است.' : 'ثبت اطلاعات لغو/بازپرداخت انجام نشد.');
+          reverse.disabled = false; reverse.textContent = vx.reversed ? '✎ ویرایش لغو/بازپرداخت' : '↩️ لغو سفارش و ثبت بازپرداخت';
+        });
+        return;
+      }
       if (cancel) {
         var cx = h[Number(cancel.getAttribute('data-hcancel'))];
         if (!cx || !cx.code || !G.apiOn()) return;
