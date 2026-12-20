@@ -12,6 +12,58 @@
   var feedSyncing = null, lastFeedSyncAt = 0;
   var st = loadState();
 
+  /* ---------- فرم inline ابطال + تقویم شمسی ---------- */
+  var cancelFormState = null;
+  var jalaliFmt = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { timeZone: 'Asia/Tehran', year: 'numeric', month: 'numeric', day: 'numeric' });
+  var jalaliMonthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  var jalaliWeekNames = ['ش','ی','د','س','چ','پ','ج'];
+  function isoDate(d) { return d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0'); }
+  function isoParts(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? {y:+m[1],m:+m[2],d:+m[3]} : null; }
+  function dateFromIso(s) { var p = isoParts(s); return p ? new Date(Date.UTC(p.y,p.m-1,p.d,12)) : new Date(Date.now()+12600000); }
+  function jalaliParts(d) {
+    var p = {}; jalaliFmt.formatToParts(d).forEach(function(x){ if(x.type==='year')p.y=+x.value; if(x.type==='month')p.m=+x.value; if(x.type==='day')p.d=+x.value; }); return p;
+  }
+  function jalaliLabel(s) { var p=jalaliParts(dateFromIso(s)); return G.nf(p.y)+'/'+G.nf(String(p.m).padStart(2,'0'))+'/'+G.nf(String(p.d).padStart(2,'0')); }
+  function monthStart(d) {
+    var x=new Date(d.getTime()), p=jalaliParts(x);
+    for(var n=0;n<32;n++){ var prev=new Date(x.getTime()-86400000); var q=jalaliParts(prev); if(q.y!==p.y||q.m!==p.m) break; x=prev; }
+    return x;
+  }
+  function shiftJMonth(d, delta) {
+    var x=new Date(d.getTime()), dir=delta<0?-1:1;
+    for(var z=0;z<Math.abs(delta);z++){ var p=jalaliParts(x), found=null; for(var k=1;k<=40;k++){ var t=new Date(x.getTime()+dir*k*86400000), q=jalaliParts(t); if(q.y!==p.y||q.m!==p.m){ found=t; break; } } if(found) x=found; }
+    return x;
+  }
+  function renderJCalendar() {
+    var stt=cancelFormState, host=$('history').querySelector('[data-jcalendar]');
+    if(!stt||!host)return;
+    var cur=dateFromIso(stt.view), p=jalaliParts(cur), first=monthStart(cur);
+    var offset=(first.getUTCDay()+1)%7, html='<div class="jcal-head"><button type="button" data-jprev aria-label="ماه قبل">‹</button><b>'+jalaliMonthNames[p.m-1]+' '+G.nf(p.y)+'</b><button type="button" data-jnext aria-label="ماه بعد">›</button></div><div class="jcal-grid">';
+    jalaliWeekNames.forEach(function(n){html+='<span class="jcal-week">'+n+'</span>';});
+    for(var i=0;i<42;i++){
+      var day=new Date(first.getTime()+(i-offset)*86400000), dp=jalaliParts(day), same=dp.y===p.y&&dp.m===p.m, val=isoDate(day);
+      html+='<button type="button" class="jcal-day'+(same?'':' outside')+(val===stt.date?' selected':'')+'" data-jdate="'+val+'"'+(same?'':' disabled')+'>'+G.nf(dp.d)+'</button>';
+    }
+    host.innerHTML=html+'</div>';
+  }
+  function openCancelForm(index, edit) {
+    var h=readHist(), x=h[index]; if(!x||!x.code||!G.apiOn())return;
+    var base=x.cancelAt?isoDate(new Date((Number(x.cancelAt)+12600)*1000)):isoDate(new Date(Date.now()+12600000));
+    cancelFormState={index:index,edit:!!edit,date:base,view:base,reason:x.cancelReason||''};
+    renderHistory();
+    var form=$('history').querySelector('[data-cancel-form]');
+    if(form){form.scrollIntoView({block:'nearest',behavior:'smooth'});var inp=form.querySelector('[data-cancel-reason]');if(inp)inp.focus();}
+  }
+  function cancelFormHtml(x,i) {
+    if(!cancelFormState||cancelFormState.index!==i)return '';
+    var s=cancelFormState;
+    return '<div class="h-cancel-form" data-cancel-form><div class="h-cancel-title">'+(s.edit?'ویرایش اطلاعات ابطال':'ثبت ابطال فاکتور')+'</div>'+
+      '<label class="h-cancel-field"><span>علت ابطال <small>(اختیاری)</small></span><textarea rows="2" maxlength="240" data-cancel-reason>'+G.esc(s.reason)+'</textarea></label>'+
+      '<div class="h-cancel-field"><span>تاریخ ابطال</span><div class="jcal-select"><button type="button" class="jcal-trigger" data-jtoggle aria-expanded="false">'+jalaliLabel(s.date)+' <span>▾</span></button><div class="jcal-pop" data-jcalendar hidden></div></div></div>'+
+      '<div class="h-cancel-actions"><button type="button" class="btn btn-primary small" data-cancel-save>ثبت اطلاعات</button><button type="button" class="btn btn-ghost small" data-cancel-close>انصراف</button></div></div>';
+  }
+
+
   /* ---------- وضعیت و ذخیره‌سازی ---------- */
   function fresh() { return { cust: '', phone: '', addr: '', post: '', sw: '', valid: 120, pm: '', fee: null, disc: 0, note: '', editNo: '', rev: 0, code: '', pasted: [], items: [] }; }
   function loadState() {
@@ -475,7 +527,7 @@
           (!x.paid && !cancelled && !exp && x.code ? '<button type="button" class="btn small btn-danger" data-hcancel="' + i + '">🚫 ابطال فاکتور</button>' : '') +
           '<button type="button" class="btn small btn-ghost" data-hcopy="' + i + '">🔗 کپی لینک</button>' +
           '<button type="button" class="x" data-hdel="' + i + '" aria-label="حذف از لیست">✕</button>' +
-        '</div></article>';
+        '</div>' + cancelFormHtml(x,i) + '</article>';
     }).join('') + (h.length > HLIM ? '<button type="button" class="btn btn-ghost hist-more" data-hmore aria-expanded="' + (histOpen ? 'true' : 'false') + '">' + (histOpen ? 'جمع کردن لیست ▴' : 'نمایش همه ' + G.nf(h.length) + ' فاکتور ▾') + '</button>' : '');
     /* در حالت بسته، فاکتورهای قدیمی اصلاً وارد DOM نمی‌شوند؛ فاکتورهای نیازمند بررسی همچنان دیده می‌شوند. */
   }
@@ -681,15 +733,20 @@
       var o = e.target.closest('[data-hopen]'), c = e.target.closest('[data-hcopy]'), d = e.target.closest('[data-hdel]'), pd = e.target.closest('[data-hpaid]');
       var ok = e.target.closest('[data-hok]'), cancel = e.target.closest('[data-hcancel]');
       var reasonEdit = e.target.closest('[data-hreason]'), reverse = e.target.closest('[data-hreverse]');
-      if (reasonEdit) {
-        var rx = h[Number(reasonEdit.getAttribute('data-hreason'))];
-        if (!rx || !rx.code || !G.apiOn()) return;
-        var why = window.prompt('علت جدید ابطال فاکتور:', rx.cancelReason || '');
-        if (why === null) return;
-        reasonEdit.disabled = true;
-        G.apiCancel(rx.code, why).then(function () { G.toast('علت ابطال به‌روزرسانی شد.'); syncList(); }, function () { G.toast('ویرایش علت انجام نشد.'); reasonEdit.disabled = false; });
+      var jprev=e.target.closest('[data-jprev]'), jnext=e.target.closest('[data-jnext]'), jdate=e.target.closest('[data-jdate]');
+      if(e.target.closest('[data-jtoggle]')) { var pop=$('history').querySelector('[data-jcalendar]'); if(pop){pop.hidden=!pop.hidden; e.target.closest('[data-jtoggle]').setAttribute('aria-expanded',pop.hidden?'false':'true'); if(!pop.hidden)renderJCalendar();} return; }
+      if(jprev||jnext){cancelFormState.view=isoDate(shiftJMonth(dateFromIso(cancelFormState.view),jprev?-1:1));renderJCalendar();return;}
+      if(jdate){cancelFormState.date=jdate.getAttribute('data-jdate');cancelFormState.view=cancelFormState.date;var trig=$('history').querySelector('[data-jtoggle]');if(trig)trig.innerHTML=jalaliLabel(cancelFormState.date)+' <span>▾</span>';var pop2=$('history').querySelector('[data-jcalendar]');if(pop2)pop2.hidden=true;return;}
+      if(e.target.closest('[data-cancel-close]')){cancelFormState=null;renderHistory();return;}
+      if(e.target.closest('[data-cancel-save]')){
+        var form=e.target.closest('[data-cancel-form]'), stt=cancelFormState, target=stt&&h[stt.index];
+        if(!form||!target)return;
+        var reason=form.querySelector('[data-cancel-reason]').value.trim(), saveBtn=e.target.closest('[data-cancel-save]');
+        saveBtn.disabled=true;saveBtn.textContent='در حال ثبت…';
+        G.apiCancel(target.code,{reason:reason,date:stt.date}).then(function(){cancelFormState=null;G.toast(stt.edit?'اطلاعات ابطال به‌روزرسانی شد.':'فاکتور با تاریخ انتخابی باطل شد.');syncList();},function(err){G.toast(err&&err.data&&err.data.error==='bad_cancel_date'?'تاریخ انتخابی معتبر نیست.':'ثبت اطلاعات ابطال انجام نشد.');saveBtn.disabled=false;saveBtn.textContent='ثبت اطلاعات';});
         return;
       }
+      if (reasonEdit) { openCancelForm(Number(reasonEdit.getAttribute('data-hreason')),true); return; }
       if (reverse) {
         var vx = h[Number(reverse.getAttribute('data-hreverse'))];
         if (!vx || !vx.code || !G.apiOn()) return;
@@ -719,19 +776,7 @@
         });
         return;
       }
-      if (cancel) {
-        var cx = h[Number(cancel.getAttribute('data-hcancel'))];
-        if (!cx || !cx.code || !G.apiOn()) return;
-        var reason = window.prompt('علت ابطال فاکتور (اختیاری):', '');
-        if (reason === null) return;
-        if (!window.confirm('فاکتور ' + cx.no + ' باطل شود؟ این کار لینک پرداخت و ویرایش همین فاکتور را غیرفعال می‌کند.')) return;
-        cancel.disabled = true; cancel.textContent = 'در حال ابطال…';
-        G.apiCancel(cx.code, reason).then(function () { G.toast('فاکتور باطل شد.'); syncList(); }, function (err) {
-          G.toast(err && err.data && err.data.error === 'already_paid' ? 'این فاکتور پرداخت شده و قابل ابطال نیست.' : 'ابطال فاکتور انجام نشد؛ دوباره فهرست را همگام کنید.');
-          cancel.disabled = false; cancel.textContent = '🚫 ابطال فاکتور';
-        });
-        return;
-      }
+      if (cancel) { openCancelForm(Number(cancel.getAttribute('data-hcancel')),false); return; }
       if (ok) {
         var hk = h[Number(ok.getAttribute('data-hok'))];
         if (hk) {
