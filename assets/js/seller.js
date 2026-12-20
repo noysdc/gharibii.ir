@@ -450,7 +450,7 @@
       var exp = !x.paid && now >= x.exp;
       var cancelled = !!x.cancelled;
       var online = x.paid && x.pvia === 'zp';
-      var attn = !cancelled && ((online && !x.ok) || (!x.paid && x.rep && !exp));
+      var attn = !cancelled && !x.reversed && ((online && !x.ok) || (!x.paid && x.rep && !exp));
       /* نشان وضعیت: یک برچسب رنگی به‌جای جملهٔ طولانی */
       var st = x.reversed ? ['cancelled', '↩️ سفارش لغوشده · بازپرداخت ' + ({not_refunded:'نشده',pending:'در انتظار',partial:'جزئی',refunded:'کامل'}[x.refundStatus] || 'ثبت‌نشده')]
         : online ? (x.ok ? ['ok', '✅ پرداخت آنلاین · بررسی‌شده'] : ['warn', '🔔 پرداخت آنلاین · منتظر بررسی شما'])
