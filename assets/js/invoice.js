@@ -223,7 +223,7 @@
   function apiCreate(inv) { return apiCall('POST', '/api/invoices', remoteBody(inv), true).then(function (r) { return r.code; }); }
   function apiRevise(code, inv) { return apiCall('PUT', '/api/invoices/' + code, remoteBody(inv), true); }
   function apiSetPaid(code, paid) { return apiCall('PUT', '/api/invoices/' + code, { paid: paid ? { ref: paid.ref || '', at: paid.at } : null }, true); }
-  function apiCancel(code, reason) { return apiCall('POST', '/api/invoices/' + code + '/cancel', { reason: reason || '' }, true); }
+  function apiCancel(code, data) { var body = data && typeof data === 'object' ? data : { reason: data || '' }; return apiCall('POST', '/api/invoices/' + code + '/cancel', body, true); }
   function apiReverse(code, data) { return apiCall('POST', '/api/invoices/' + code + '/reverse', data || {}, true); }
   function apiGet(code) {
     return apiCall('GET', '/api/invoices/' + code).then(function (rec) {
