@@ -5,7 +5,7 @@ description: "سرهمی با تم بتمن. مناسب جشن تولد، مهم
 slug: batman-simple-jumpsuit
 category: boys
 gender: boys
-price: "5998000"
+price: "3998000"
 currency: IRT
 options:
   - name: "اندازه"
