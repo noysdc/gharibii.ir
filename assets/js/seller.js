@@ -435,14 +435,14 @@
     var h = readHist(), host = $('history');
     if (!h.length) { host.innerHTML = '<p class="muted empty">هنوز فاکتوری نساخته‌اید.</p>'; if ($('hist-count')) $('hist-count').textContent = G.nf(0); if ($('hist-dot')) $('hist-dot').hidden = true; return; }
     var now = Math.floor(Date.now() / 1000);
-    var todo = h.filter(function (x) { return (x.paid && x.pvia === 'zp' && !x.ok) || (!x.paid && x.rep && now < x.exp + 86400 * 3); }).length;
+    var todo = h.filter(function (x) { return !x.cancelled && ((x.paid && x.pvia === 'zp' && !x.ok) || (!x.paid && x.rep && now < x.exp + 86400 * 3)); }).length;
     var banner = todo ? '<p class="h-todo">🔔 ' + G.nf(todo) + ' فاکتور منتظر بررسی شماست</p>' : '';
     var cnt = $('hist-count'); if (cnt) cnt.textContent = G.nf(h.length);
     var dot = $('hist-dot'); if (dot) dot.hidden = !todo;
     var HLIM = 3;
     var visible = h.map(function (x, i) { return { x: x, i: i }; }).filter(function (entry) {
       var x = entry.x, online = x.paid && x.pvia === 'zp';
-      var attn = (online && !x.ok) || (!x.paid && x.rep && now < x.exp);
+      var attn = !x.cancelled && ((online && !x.ok) || (!x.paid && x.rep && now < x.exp));
       return histOpen || entry.i < HLIM || attn;
     });
     host.innerHTML = banner + visible.map(function (entry) {
