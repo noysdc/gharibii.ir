@@ -385,7 +385,7 @@
 
     /* اطلاعات پرداخت داخل خود فاکتور (برای عکس/PDF که فروشنده می‌فرستد؛ صفحهٔ زندهٔ مشتری کادر پرداخت جدا دارد) */
     var bank = feed && feed.bank, bcard = bank ? String(bank.card || '').replace(/\D/g, '') : '', payBox = '';
-    if (!o.live && !inv.paid && !expired && /^\d{16}$/.test(bcard)) {
+    if (!o.live && !inv.paid && !cancelled && !expired && /^\d{16}$/.test(bcard)) {
       var fa10 = function (x) { return String(x).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(d)); }); };
       if (inv.pm === 'o') {
         payBox = '<div class="inv-cust" data-brk><div class="ic-title">روش پرداخت</div><div class="ic-row ic-wide"><b>پرداخت آنلاین از طریق لینک این فاکتور انجام می‌شود.</b></div></div>';
