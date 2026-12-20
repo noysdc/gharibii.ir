@@ -379,13 +379,13 @@ async function cancelInvoice(req, env, ctx, code) {
     rec.cancelled = { at: now, reason: reason, reasonHistory: [{ at: now, reason: reason }] };
     m.cancelled = 1; m.ca = now; m.cr = reason;
     await putRec(env, code, rec, m);
-    notify(env, ctx, '🚫 فاکتور باطل شد\\nفاکتور: ' + (m.no || code) + '\\nمشتری: ' + (m.cust || '—') + '\\nمبلغ: ' + money(m.total) + (reason ? '\\nعلت: ' + reason : '') + '\\n🔗 ' + linkOf(env, code));
+    notify(env, ctx, '🚫 فاکتور باطل شد\nفاکتور: ' + (m.no || code) + '\nمشتری: ' + (m.cust || '—') + '\nمبلغ: ' + money(m.total) + (reason ? '\nعلت: ' + reason : '') + '\n🔗 ' + linkOf(env, code));
   } else if (reason !== String(rec.cancelled.reason || '')) {
     rec.cancelled.reason = reason; m.cr = reason;
     rec.cancelled.reasonHistory = Array.isArray(rec.cancelled.reasonHistory) ? rec.cancelled.reasonHistory : [{ at: num(rec.cancelled.at) || now, reason: String(rec.cancelled.reason || '') }];
     rec.cancelled.reasonHistory.push({ at: now, reason: reason });
     await putRec(env, code, rec, m);
-    notify(env, ctx, '✏️ علت ابطال فاکتور ویرایش شد\\nفاکتور: ' + (m.no || code) + '\\nعلت جدید: ' + (reason || '—') + '\\n🔗 ' + linkOf(env, code));
+    notify(env, ctx, '✏️ علت ابطال فاکتور ویرایش شد\nفاکتور: ' + (m.no || code) + '\nعلت جدید: ' + (reason || '—') + '\n🔗 ' + linkOf(env, code));
   }
   return reply(req, env, { ok: true, cancelled: rec.cancelled });
 }
@@ -421,9 +421,9 @@ async function reverseInvoice(req, env, ctx, code) {
   m.reversed = 1; m.ra = rec.reversal.at; m.refundStatus = status; m.refundAmount = amount; m.rr = reason; m.refundNote = note;
   await putRec(env, code, rec, m);
   notify(env, ctx, (prior ? '✏️ اطلاعات لغو سفارش/بازپرداخت به‌روزرسانی شد' : '↩️ سفارشِ فاکتور پرداخت‌شده لغو شد') +
-    '\\nفاکتور: ' + (m.no || code) + '\\nمشتری: ' + (m.cust || '—') + '\\nمبلغ پرداخت‌شده: ' + money(total) +
-    '\\nعلت: ' + reason + '\\nوضعیت بازپرداخت: ' + status + '\\nمبلغ بازپرداخت: ' + money(amount) +
-    (note ? '\\nتوضیح بازپرداخت: ' + note : '') + '\\n🔗 ' + linkOf(env, code));
+    '\nفاکتور: ' + (m.no || code) + '\nمشتری: ' + (m.cust || '—') + '\nمبلغ پرداخت‌شده: ' + money(total) +
+    '\nعلت: ' + reason + '\nوضعیت بازپرداخت: ' + status + '\nمبلغ بازپرداخت: ' + money(amount) +
+    (note ? '\nتوضیح بازپرداخت: ' + note : '') + '\n🔗 ' + linkOf(env, code));
   return reply(req, env, { ok: true, paid: rec.paid, reversal: rec.reversal });
 }
 
