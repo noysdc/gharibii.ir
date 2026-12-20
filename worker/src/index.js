@@ -433,6 +433,9 @@ async function payStart(req, env, code) {
   });
   const au = r && r.data && r.data.code === 100 ? String(r.data.authority || '') : '';
   if (!au) return reply(req, env, { error: 'gateway_error' }, 502);
+  /* اگر در زمان درخواست درگاه فاکتور باطل شده باشد، authority را به مشتری تحویل نده. */
+  const latest = await getRec(env, code);
+  if (!latest || latest.cancelled) return reply(req, env, { error: latest ? 'cancelled' : 'not_found' }, latest ? 409 : 404);
   rec.pay = { au: au, at: Math.floor(Date.now() / 1000) };
   await putRec(env, code, rec, old.metadata || {});
   return reply(req, env, { url: 'https://payment.zarinpal.com/pg/StartPay/' + au });
