@@ -5,8 +5,8 @@ description: "ماسک صورت با تم آیرون من. مناسب جشن ت�
 slug: "iron-man-face-mask"
 category: accessories
 gender: boys
-price: ""
-price_group: "p_498000"
+price: "998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/iron-man-face-mask/"]
 needs_folder: true   # برای این محصول پوشه‌ی عکس بساز: iron-man-face-mask

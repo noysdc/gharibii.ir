@@ -5,8 +5,8 @@ description: "گردنبند با تم موانا. مناسب هدیه، مهم�
 slug: "moana-necklace"
 category: accessories
 gender: unisex
-price: ""
-price_group: "out_of_stock"
+price: "498000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/accessories/moana-necklace/"]
 webzi_id: 45415

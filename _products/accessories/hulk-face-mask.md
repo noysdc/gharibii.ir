@@ -5,8 +5,8 @@ description: "ماسک صورت با تم هالک. مناسب جشن تولد،
 slug: "hulk-face-mask"
 category: accessories
 gender: boys
-price: ""
-price_group: "out_of_stock"
+price: "998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/hulk-face-mask/"]
 needs_folder: true   # برای این محصول پوشه‌ی عکس بساز: hulk-face-mask
