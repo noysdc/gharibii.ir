@@ -483,19 +483,29 @@ async function cancelInvoice(req, env, ctx, code) {
   const m = metaOf(old && old.metadata || {});
   const now = Math.floor(Date.now() / 1000);
   const reason = clip(b.reason || '', 240);
-  if (!rec.cancelled) {
-    rec.cancelled = { at: now, reason: reason, reasonHistory: [{ at: now, reason: reason }] };
-    m.cancelled = 1; m.ca = now; m.cr = reason;
-    await putRec(env, code, rec, m);
-    notify(env, ctx, '🚫 فاکتور باطل شد\nفاکتور: ' + (m.no || code) + '\nمشتری: ' + (m.cust || '—') + '\nمبلغ: ' + money(m.total) + (reason ? '\nعلت: ' + reason : '') + '\n🔗 ' + linkOf(env, code));
-  } else if (reason !== String(rec.cancelled.reason || '')) {
-    rec.cancelled.reason = reason; m.cr = reason;
-    rec.cancelled.reasonHistory = Array.isArray(rec.cancelled.reasonHistory) ? rec.cancelled.reasonHistory : [{ at: num(rec.cancelled.at) || now, reason: String(rec.cancelled.reason || '') }];
-    rec.cancelled.reasonHistory.push({ at: now, reason: reason });
-    await putRec(env, code, rec, m);
-    notify(env, ctx, '✏️ علت ابطال فاکتور ویرایش شد\nفاکتور: ' + (m.no || code) + '\nعلت جدید: ' + (reason || '—') + '\n🔗 ' + linkOf(env, code));
+  const dateText = String(b.date || '');
+  let effectiveAt = num(rec.cancelled && rec.cancelled.at) || now;
+  if (dateText) {
+    const dm = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateText);
+    if (!dm) return reply(req, env, { error: 'bad_cancel_date' }, 400);
+    const gy=Number(dm[1]), gm=Number(dm[2]), gd=Number(dm[3]);
+    const utc=Date.UTC(gy,gm-1,gd), check=new Date(utc);
+    if (check.getUTCFullYear()!==gy || check.getUTCMonth()!==gm-1 || check.getUTCDate()!==gd || utc>Date.now()+86400000) return reply(req, env, { error: 'bad_cancel_date' }, 400);
+    effectiveAt=Math.floor(utc/1000)-12600;
   }
-  return reply(req, env, { ok: true, cancelled: rec.cancelled });
+  const oldCancel=rec.cancelled||null, oldAt=num(oldCancel&&oldCancel.at)||0, oldReason=String(oldCancel&&oldCancel.reason||'');
+  if (!oldCancel || effectiveAt!==oldAt || reason!==oldReason) {
+    const history=oldCancel&&Array.isArray(oldCancel.reasonHistory)?oldCancel.reasonHistory.slice():[];
+    history.push({at:now,effectiveAt:effectiveAt,reason:reason});
+    rec.cancelled={at:effectiveAt,recordedAt:oldCancel&&num(oldCancel.recordedAt)||now,updatedAt:now,reason:reason,reasonHistory:history};
+    m.cancelled=1; m.ca=effectiveAt; m.cr=reason;
+    await putRec(env,code,rec,m);
+    const first=!oldCancel;
+    notify(env,ctx,(first?'🚫 فاکتور باطل شد':'✏️ اطلاعات ابطال فاکتور ویرایش شد')+
+      '\\nفاکتور: '+(m.no||code)+'\\nتاریخ ابطال: '+new Date(effectiveAt*1000).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})+
+      (reason?'\\nعلت: '+reason:'')+'\\n🔗 '+linkOf(env,code));
+  }
+  return reply(req,env,{ok:true,cancelled:rec.cancelled});
 }
 
 async function reverseInvoice(req, env, ctx, code) {
