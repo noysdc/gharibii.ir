@@ -133,6 +133,10 @@ def plan_sync(products, groups):
             continue
 
         if price is not None and price > 0:
+            if old_group and old_group not in groups:
+                issues.append((product, "شناسه گروه نامعتبر", price, old_group))
+                category_counts["invalid_group"] += 1
+                continue
             if price in ambiguous:
                 issues.append((product, "چند گروه با قیمت یکسان", price, ambiguous[price]))
                 category_counts["ambiguous"] += 1
