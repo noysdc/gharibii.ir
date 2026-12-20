@@ -300,7 +300,7 @@ function inPeriod(value, startSec, endSec) {
 }
 function persianMonthStartSec(year, month, nearSec) {
   const target = Number(year) * 100 + Number(month);
-  let lo = nearSec - 45 * 86400, hi = nearSec + 2 * 86400;
+  let lo = nearSec - 75 * 86400, hi = nearSec + 2 * 86400;
   const keyAt = (sec) => {
     const t = tehran(new Date(sec * 1000));
     return Number(t.y) * 100 + Number(t.mo);
