@@ -825,3 +825,25 @@ html[data-theme="dark"]{--sd-line:rgba(143,224,232,.32);--sd-dot:#5fd0dc;--sd-gl
 /* وضعیت فاکتور باطل‌شده */
 .h-chip.h-cancelled{background:rgba(192,40,62,.12);border-color:rgba(192,40,62,.42);color:var(--bad)}
 .inv-notice.is-cancelled{border-color:rgba(192,40,62,.45);color:var(--bad)}
+
+/* --- فرم inline ابطال فاکتور و تقویم شمسی --- */
+.h-cancel-form{flex:1 1 100%;min-width:0;margin-top:12px;padding:14px;border:1px solid var(--g-border);border-radius:16px;background:var(--g-card);box-shadow:var(--g-edge)}
+.h-cancel-title{margin-bottom:10px;font-weight:800;color:var(--sea-deep)}
+.h-cancel-field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;color:var(--ink);font-size:.88rem}
+.h-cancel-field>span{font-weight:700}
+.h-cancel-field small{color:var(--muted);font-weight:400}
+.h-cancel-field textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--g-border);border-radius:12px;padding:10px;background:var(--field-bg);color:var(--ink);font:inherit}
+.jcal-select{position:relative;max-width:260px}
+.jcal-trigger{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--g-border);border-radius:12px;background:var(--field-bg);color:var(--ink);font:inherit;cursor:pointer}
+.jcal-pop{position:relative;margin-top:8px;padding:10px;border:1px solid var(--g-border);border-radius:14px;background:var(--g-panel);box-shadow:var(--g-shadow);z-index:5}
+.jcal-pop[hidden]{display:none}
+.jcal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.jcal-head button{width:34px;height:34px;border:1px solid var(--g-border);border-radius:10px;background:var(--field-bg);color:var(--ink);font-size:1.2rem}
+.jcal-grid{display:grid;grid-template-columns:repeat(7,minmax(28px,1fr));gap:4px;text-align:center}
+.jcal-week{padding:5px 0;color:var(--muted);font-size:.76rem;font-weight:700}
+.jcal-day{min-height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.jcal-day.selected{background:var(--sea);color:#fff;font-weight:800}
+.jcal-day:disabled{opacity:.2;cursor:default}
+.h-cancel-actions{display:flex;flex-wrap:wrap;gap:8px}
+.h-cancel-actions .btn{min-width:110px}
+@media(max-width:520px){.jcal-select{max-width:none}.h-cancel-actions .btn{flex:1}}
