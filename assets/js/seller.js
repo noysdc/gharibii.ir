@@ -462,14 +462,14 @@
       var meta = (x.rev > 1 ? 'نسخه ' + G.nf(x.rev) + ' · ' : '') + (x.cust ? G.esc(x.cust) + ' · ' : '') + (x.code ? '<span dir="ltr">' + G.esc(x.code) + '</span>' : '');
       var extra = online && x.pref ? '<span class="h-ref">کد پیگیری <span dir="ltr">' + G.esc(x.pref) + '</span></span>' : '';
       var pay = '';
-      if (cancelled) pay = '';
+      if (cancelled || x.reversed) pay = '';
       else if (online) pay = x.ok ? '' : '<button type="button" class="btn small btn-primary" data-hok="' + i + '">✓ بررسی کردم</button>';
       else pay = '<button type="button" class="btn small ' + (x.paid ? 'btn-ghost' : (x.rep ? 'btn-primary' : 'btn-in')) + '" data-hpaid="' + i + '">' + (x.paid ? 'لغو تأیید پرداخت' : '✓ تأیید پرداخت') + '</button>';
       return '<article class="h-row' + (attn ? ' h-attn' : '') + '">' +
         '<div class="h-head"><b class="h-no" dir="ltr">' + G.esc(x.no) + '</b><span class="h-chip h-' + st[0] + '">' + st[1] + '</span></div>' +
         '<div class="h-info"><span class="h-amount">' + G.money(x.total) + '</span>' + (meta ? '<small>' + meta + '</small>' : '') + extra + '</div>' +
         '<div class="h-actions">' + pay +
-          (cancelled ? '' : '<button type="button" class="btn small" data-hopen="' + i + '" title="' + (x.paid ? 'ساخت فاکتور مکمل برای اقلام جدید (فاکتور پرداخت‌شده تغییر نمی‌کند)' : 'ویرایش و ساخت نسخهٔ بعدی') + '">' + (x.paid ? '＋ فاکتور مکمل' : '✎ ویرایش') + '</button>') +
+          (cancelled || x.reversed ? '' : '<button type="button" class="btn small" data-hopen="' + i + '" title="' + (x.paid ? 'ساخت فاکتور مکمل برای اقلام جدید (فاکتور پرداخت‌شده تغییر نمی‌کند)' : 'ویرایش و ساخت نسخهٔ بعدی') + '">' + (x.paid ? '＋ فاکتور مکمل' : '✎ ویرایش') + '</button>') +
           (cancelled && x.code ? '<button type="button" class="btn small" data-hreason="' + i + '">✎ ویرایش علت ابطال</button>' : '') +
           (x.paid && x.code ? '<button type="button" class="btn small btn-danger" data-hreverse="' + i + '">' + (x.reversed ? '✎ ویرایش لغو/بازپرداخت' : '↩️ لغو سفارش و ثبت بازپرداخت') + '</button>' : '') +
           (!x.paid && !cancelled && !exp && x.code ? '<button type="button" class="btn small btn-danger" data-hcancel="' + i + '">🚫 ابطال فاکتور</button>' : '') +
@@ -497,7 +497,7 @@
         var was = !!x.paid;
         x.no = m.no || x.no; x.rev = m.rv || x.rev || 1; x.ts = m.ts || x.ts; x.exp = m.exp || x.exp; x.cust = m.cust || x.cust || ''; x.total = m.total || x.total;
         x.paid = !!m.paid; x.pvia = m.pv ? 'zp' : ''; x.pref = m.rf || ''; x.rep = m.rp || 0; x.ok = !!m.ck; x.cancelled = !!m.cancelled; x.cancelAt = m.ca || 0;
-        x.reversed = !!m.reversed; x.refundStatus = m.refundStatus || ''; x.refundAmount = Number(m.refundAmount) || 0; x.cancelReason = m.cr || ''; x.reversal = x.reversed ? { reason: m.rr || '', refund: { status: x.refundStatus, amount: x.refundAmount } } : null;
+        x.reversed = !!m.reversed; x.refundStatus = m.refundStatus || ''; x.refundAmount = Number(m.refundAmount) || 0; x.cancelReason = m.cr || ''; x.reversal = x.reversed ? { reason: m.rr || '', refund: { status: x.refundStatus, amount: x.refundAmount, note: m.refundNote || '' } } : null;
         if (before !== JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt, x.reversed, x.refundStatus, x.refundAmount, x.cancelReason, x.reversal])) changed = true;
         if (m.pv && !was && !isNew) fresh.push(x.no);
       });
