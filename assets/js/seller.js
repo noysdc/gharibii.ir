@@ -448,24 +448,28 @@
     host.innerHTML = banner + visible.map(function (entry) {
       var x = entry.x, i = entry.i;
       var exp = !x.paid && now >= x.exp;
+      var cancelled = !!x.cancelled;
       var online = x.paid && x.pvia === 'zp';
-      var attn = (online && !x.ok) || (!x.paid && x.rep && !exp);
+      var attn = !cancelled && ((online && !x.ok) || (!x.paid && x.rep && !exp));
       /* نشان وضعیت: یک برچسب رنگی به‌جای جملهٔ طولانی */
       var st = online ? (x.ok ? ['ok', '✅ پرداخت آنلاین · بررسی‌شده'] : ['warn', '🔔 پرداخت آنلاین · منتظر بررسی شما'])
         : x.paid ? ['ok', '✅ پرداخت‌شده']
+        : cancelled ? ['off', '🚫 باطل‌شده']
         : exp ? ['off', '⌛ منقضی']
         : x.rep ? ['warn', '💬 مشتری اعلام پرداخت کرد']
         : ['wait', '⏳ در انتظار پرداخت'];
       var meta = (x.rev > 1 ? 'نسخه ' + G.nf(x.rev) + ' · ' : '') + (x.cust ? G.esc(x.cust) + ' · ' : '') + (x.code ? '<span dir="ltr">' + G.esc(x.code) + '</span>' : '');
       var extra = online && x.pref ? '<span class="h-ref">کد پیگیری <span dir="ltr">' + G.esc(x.pref) + '</span></span>' : '';
       var pay = '';
-      if (online) pay = x.ok ? '' : '<button type="button" class="btn small btn-primary" data-hok="' + i + '">✓ بررسی کردم</button>';
+      if (cancelled) pay = '';
+      else if (online) pay = x.ok ? '' : '<button type="button" class="btn small btn-primary" data-hok="' + i + '">✓ بررسی کردم</button>';
       else pay = '<button type="button" class="btn small ' + (x.paid ? 'btn-ghost' : (x.rep ? 'btn-primary' : 'btn-in')) + '" data-hpaid="' + i + '">' + (x.paid ? 'لغو تأیید پرداخت' : '✓ تأیید پرداخت') + '</button>';
       return '<article class="h-row' + (attn ? ' h-attn' : '') + '">' +
         '<div class="h-head"><b class="h-no" dir="ltr">' + G.esc(x.no) + '</b><span class="h-chip h-' + st[0] + '">' + st[1] + '</span></div>' +
         '<div class="h-info"><span class="h-amount">' + G.money(x.total) + '</span>' + (meta ? '<small>' + meta + '</small>' : '') + extra + '</div>' +
         '<div class="h-actions">' + pay +
-          '<button type="button" class="btn small" data-hopen="' + i + '" title="' + (x.paid ? 'ساخت فاکتور مکمل برای اقلام جدید (فاکتور پرداخت‌شده تغییر نمی‌کند)' : 'ویرایش و ساخت نسخهٔ بعدی') + '">' + (x.paid ? '＋ فاکتور مکمل' : '✎ ویرایش') + '</button>' +
+          (cancelled ? '' : '<button type="button" class="btn small" data-hopen="' + i + '" title="' + (x.paid ? 'ساخت فاکتور مکمل برای اقلام جدید (فاکتور پرداخت‌شده تغییر نمی‌کند)' : 'ویرایش و ساخت نسخهٔ بعدی') + '">' + (x.paid ? '＋ فاکتور مکمل' : '✎ ویرایش') + '</button>') +
+          (!x.paid && !cancelled && !exp && x.code ? '<button type="button" class="btn small btn-danger" data-hcancel="' + i + '">🚫 ابطال فاکتور</button>' : '') +
           '<button type="button" class="btn small btn-ghost" data-hcopy="' + i + '">🔗 کپی لینک</button>' +
           '<button type="button" class="x" data-hdel="' + i + '" aria-label="حذف از لیست">✕</button>' +
         '</div></article>';
@@ -486,11 +490,11 @@
         if (hid.indexOf(m.code) >= 0) return;
         var x = byCode[m.code], isNew = !x;
         if (!x) { x = { no: m.no, code: m.code, tok: '' }; h.push(x); byCode[m.code] = x; changed = true; }
-        var before = JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok]);
+        var before = JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt]);
         var was = !!x.paid;
         x.no = m.no || x.no; x.rev = m.rv || x.rev || 1; x.ts = m.ts || x.ts; x.exp = m.exp || x.exp; x.cust = m.cust || x.cust || ''; x.total = m.total || x.total;
-        x.paid = !!m.paid; x.pvia = m.pv ? 'zp' : ''; x.pref = m.rf || ''; x.rep = m.rp || 0; x.ok = !!m.ck;
-        if (before !== JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok])) changed = true;
+        x.paid = !!m.paid; x.pvia = m.pv ? 'zp' : ''; x.pref = m.rf || ''; x.rep = m.rp || 0; x.ok = !!m.ck; x.cancelled = !!m.cancelled; x.cancelAt = m.ca || 0;
+        if (before !== JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt])) changed = true;
         if (m.pv && !was && !isNew) fresh.push(x.no);
       });
       if (changed) {
@@ -501,6 +505,7 @@
     }, function () { syncing = false; });
   }
   function loadInvoice(inv, code) {
+    if (inv && inv.cancelled) { G.toast('این فاکتور باطل شده و قابل ویرایش نیست.'); return; }
     var supp = !!inv.paid;
     if (supp) inv = { no: inv.no, cust: inv.cust, addr: inv.addr, ph: inv.ph, sw: inv.sw, fee: feed ? feed.fee : 0, disc: 0, pm: inv.pm || '', note: G.clip('مکمل فاکتور ' + inv.no, 300), items: [] };
     st.editNo = supp ? '' : inv.no; st.rev = supp ? 0 : (inv.rev || 1); st.code = supp ? '' : (code || inv.code || '');
@@ -669,7 +674,20 @@
       if (e.target.closest('[data-hmore]')) { histOpen = !histOpen; renderHistory(); return; }
       var h = readHist();
       var o = e.target.closest('[data-hopen]'), c = e.target.closest('[data-hcopy]'), d = e.target.closest('[data-hdel]'), pd = e.target.closest('[data-hpaid]');
-      var ok = e.target.closest('[data-hok]');
+      var ok = e.target.closest('[data-hok]'), cancel = e.target.closest('[data-hcancel]');
+      if (cancel) {
+        var cx = h[Number(cancel.getAttribute('data-hcancel'))];
+        if (!cx || !cx.code || !G.apiOn()) return;
+        var reason = window.prompt('علت ابطال فاکتور (اختیاری):', '');
+        if (reason === null) return;
+        if (!window.confirm('فاکتور ' + cx.no + ' باطل شود؟ این کار لینک پرداخت و ویرایش همین فاکتور را غیرفعال می‌کند.')) return;
+        cancel.disabled = true; cancel.textContent = 'در حال ابطال…';
+        G.apiCancel(cx.code, reason).then(function () { G.toast('فاکتور باطل شد.'); syncList(); }, function (err) {
+          G.toast(err && err.data && err.data.error === 'already_paid' ? 'این فاکتور پرداخت شده و قابل ابطال نیست.' : 'ابطال فاکتور انجام نشد؛ دوباره فهرست را همگام کنید.');
+          cancel.disabled = false; cancel.textContent = '🚫 ابطال فاکتور';
+        });
+        return;
+      }
       if (ok) {
         var hk = h[Number(ok.getAttribute('data-hok'))];
         if (hk) {
