@@ -5,8 +5,8 @@ description: "کلاه کپ کودک؛ انتخابی کاربردی برای ه
 slug: "character-cap"
 category: accessories
 gender: unisex
-price_group: ""
-price: "498000"
+price_group: "p_498000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/accessories/character-cap/"]
 webzi_id: 45368

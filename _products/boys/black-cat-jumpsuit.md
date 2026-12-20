@@ -5,7 +5,7 @@ description: "سرهمی با تم گربه سیاه. مناسب جشن تولد
 slug: "black-cat-jumpsuit"
 category: boys
 gender: boys
-price: "1598000"
+price: ""
 price_group: "tier_5"
 currency: IRT
 images_dirs: ["/assets/images/products/boys/black-cat-jumpsuit/"]

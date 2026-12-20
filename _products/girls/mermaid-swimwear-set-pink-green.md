@@ -5,7 +5,7 @@ description: "ست با تم پری دریایی. مناسب جشن تولد، �
 slug: mermaid-swimwear-set-pink-green
 category: girls
 gender: girls
-price: "4998000"
+price: ""
 currency: IRT
 options:
   - name: "اندازه"
@@ -18,6 +18,7 @@ images:
   - /assets/images/products/girls/mermaid-swimwear-set-pink-green/mermaid-swimwear-set-pink-green-1.webp
   - /assets/images/products/girls/mermaid-swimwear-set-pink-green/mermaid-swimwear-set-pink-green-2.webp
   - /assets/images/products/girls/mermaid-swimwear-set-pink-green/mermaid-swimwear-set-pink-green-3.webp
+price_group: "tier_4"
 ---
 
 # ست مایو پری دریایی صورتی و سبز

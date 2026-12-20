@@ -5,8 +5,8 @@ description: "کلاه کپ با تم السا. مناسب بیرون رفتن،
 slug: "elsa-frozen-cap"
 category: accessories
 gender: unisex
-price_group: ""
-price: "498000"
+price_group: "p_498000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/character-cap/"]
 webzi_id: 45397

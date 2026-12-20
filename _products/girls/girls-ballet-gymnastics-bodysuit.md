@@ -5,8 +5,8 @@ description: "بادی ژیمناستیک باله کودک؛ مناسب کلا�
 slug: "girls-ballet-gymnastics-bodysuit"
 category: girls
 gender: girls
-price: "1998000"
-price_group: ""
+price: ""
+price_group: "tier_9"
 currency: IRT
 images_dirs: ["/assets/images/products/girls/girls-ballet-gymnastics-bodysuit/"]
 webzi_id: 45394

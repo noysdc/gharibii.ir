@@ -5,7 +5,7 @@ description: "جاسوئیچی با تم پری دریایی. مناسب هدی�
 slug: "mermaid-keychain"
 category: accessories
 gender: unisex
-price: "298000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/accessories/mermaid-keychain/"]
 webzi_id: 3
@@ -25,6 +25,7 @@ images:
   - /assets/images/products/accessories/mermaid-keychain/mermaid-keychain-12.webp
   - /assets/images/products/accessories/mermaid-keychain/mermaid-keychain-13.webp
   - /assets/images/products/accessories/mermaid-keychain/mermaid-keychain-16.webp
+price_group: "tier_7"
 ---
 
 <!-- AUTO:START -->

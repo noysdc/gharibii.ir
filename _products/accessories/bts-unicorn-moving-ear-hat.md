@@ -5,8 +5,8 @@ description: "کلاه پمپی گوش متحرک با تم بی‌تی‌اس. 
 slug: "bts-unicorn-moving-ear-hat"
 category: accessories
 gender: unisex
-price_group:
-price: "1298000"
+price_group: "p_1298000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/bts-unicorn-moving-ear-hat/"]
 needs_folder: true   # برای این محصول پوشه‌ی عکس بساز: bts-unicorn-moving-ear-hat

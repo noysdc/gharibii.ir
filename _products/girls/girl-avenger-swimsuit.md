@@ -5,7 +5,7 @@ description: "مایو با تم اونجرز. انتخابی شاد برای ت
 folder: "girl-avenger-swimsuit"
 category: girls
 gender: girls
-price: "2598000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/girl-avenger-swimsuit/"]
 needs_review: true
@@ -15,6 +15,7 @@ auto_sig: "b=65cab9b8;d=67bd25d0;g=2c5e05a1"
 images:
   - /assets/images/products/girls/girl-avenger-swimsuit/girl-avenger-swimsuit-1.webp
   - /assets/images/products/girls/girl-avenger-swimsuit/girl-avenger-swimsuit-2.webp
+price_group: "p_2598000"
 ---
 
 <!-- AUTO:START -->

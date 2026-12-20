@@ -6,8 +6,8 @@ seo_keywords: ["ست اکسسوری پرنسسی", "تاج پرنسسی دختر
 folder: "princess-anna-accessory-set"
 category: accessories
 gender: girls
-price: "1598000"
-price_group: ""
+price: ""
+price_group: "tier_5"
 currency: IRT
 images_dirs: ["/assets/images/products/girls/princess-anna-accessory-set/"]
 needs_review: true

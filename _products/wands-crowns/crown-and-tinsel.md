@@ -5,8 +5,8 @@ description: "تل تاج کودک؛ مناسب جشن تولد، مهمانی،
 slug: "crown-and-tinsel"
 category: crown-wand
 gender: girls
-price_group: ""
-price: "1298000"
+price_group: "p_1298000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/wands-crowns/crown-and-tinsel/"]
 webzi_id: 45365

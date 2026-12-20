@@ -5,8 +5,8 @@ description: "ست با تم موانا. مناسب جشن تولد، مهمان
 folder: "boys-moana-set"
 category: boys
 gender: boys
-price: "1298000"
-price_group: ""
+price: ""
+price_group: "p_1298000"
 currency: IRT
 images_dirs: ["/assets/images/products/boys/boys-moana-set/"]
 needs_review: true

@@ -5,7 +5,7 @@ description: "باله کودک؛ مناسب کلاس باله، اجرای رو
 slug: ballet-dress-model-2
 category: girls
 gender: girls
-price: "5998000"
+price: ""
 currency: IRT
 options:
   - name: "اندازه"
@@ -17,6 +17,7 @@ auto_sig: "d=eae45e5a;g=4049eb72"
 images:
   - /assets/images/products/girls/ballet-dress-model-2/ballet-dress-model-2-1.webp
   - /assets/images/products/girls/ballet-dress-model-2/ballet-dress-model-2-2.webp
+price_group: "tier_1"
 ---
 
 # لباس رقص باله مدل ۲

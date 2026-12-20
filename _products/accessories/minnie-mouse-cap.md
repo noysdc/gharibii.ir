@@ -5,8 +5,8 @@ description: "کلاه کپ با تم مینی موس. مناسب بیرون ر�
 slug: "minnie-mouse-cap"
 category: accessories
 gender: unisex
-price: "498000"
-price_group: ""
+price: ""
+price_group: "p_498000"
 currency: IRT
 images_dirs: ["/assets/images/products/character-cap/"]
 webzi_id: 45403

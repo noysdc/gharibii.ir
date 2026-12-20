@@ -108,3 +108,21 @@ groups:
     price: 2598000
     # old_price: 
     # badge: ""
+
+  p_498000:
+    label: "10 محصول هم‌قیمت"
+    price: 498000
+    # old_price:
+    # badge: ""
+
+  p_798000:
+    label: "2 محصول هم‌قیمت"
+    price: 798000
+    # old_price:
+    # badge: ""
+
+  p_1298000:
+    label: "5 محصول هم‌قیمت"
+    price: 1298000
+    # old_price:
+    # badge: ""

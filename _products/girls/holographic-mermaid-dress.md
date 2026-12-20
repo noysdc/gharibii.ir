@@ -5,7 +5,7 @@ description: "لباس پری دریایی هولوگرامی دخترانه ب�
 slug: holographic-mermaid-dress
 category: girls
 gender: girls
-price: "5998000"
+price: ""
 currency: IRT
 options:
   - name: "اندازه"
@@ -55,6 +55,7 @@ images:
   - /assets/images/products/girls/holographic-mermaid-dress/holographic-mermaid-dress-37.webp
   - /assets/images/products/girls/holographic-mermaid-dress/holographic-mermaid-dress-38.webp
   - /assets/images/products/girls/holographic-mermaid-dress/holographic-mermaid-dress-39.webp
+price_group: "tier_1"
 ---
 
 # لباس پری دریایی هولوگرامی دخترانه

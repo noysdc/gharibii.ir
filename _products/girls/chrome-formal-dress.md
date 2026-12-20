@@ -5,8 +5,8 @@ description: "پیراهن مجلسی کودک؛ انتخابی عالی برا�
 slug: "chrome-formal-dress"
 category: girls
 gender: girls
-price: "2998000"
-price_group: ""
+price: ""
+price_group: "tier_13"
 currency: IRT
 images_dirs: ["/assets/images/products/girls/chrome-formal-dress/"]
 webzi_id: 45442

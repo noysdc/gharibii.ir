@@ -5,7 +5,7 @@ description: "بادی کودک؛ مناسب جشن تولد و عکاسی کو�
 slug: "baby-formal-bodysuit"
 category: girls
 gender: girls
-price: "2598000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/baby-formal-bodysuit/"]
 webzi_id: 45335
@@ -51,6 +51,7 @@ images:
   - /assets/images/products/girls/baby-formal-bodysuit/baby-formal-bodysuit-32.webp
   - /assets/images/products/girls/baby-formal-bodysuit/baby-formal-bodysuit-33.webp
   - /assets/images/products/girls/baby-formal-bodysuit/baby-formal-bodysuit-34.webp
+price_group: "p_2598000"
 ---
 
 <!-- AUTO:START -->

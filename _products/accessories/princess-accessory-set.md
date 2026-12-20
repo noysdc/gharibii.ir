@@ -5,7 +5,7 @@ description: "ست اکسسوری کودک؛ مناسب جشن تولد، مهم
 slug: "princess-accessory-set"
 category: accessories
 gender: unisex
-price: "1998000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/accessories/princess-accessory-set/"]
 webzi_id: 45446
@@ -65,6 +65,7 @@ images:
   - /assets/images/products/accessories/princess-accessory-set/princess-accessory-set-43.webp
   - /assets/images/products/accessories/princess-accessory-set/princess-accessory-set-44.webp
   - /assets/images/products/accessories/princess-accessory-set/princess-accessory-set-45.webp
+price_group: "tier_9"
 ---
 
 <!-- AUTO:START -->

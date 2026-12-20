@@ -5,7 +5,7 @@ description: "لباس با تم پری دریایی. انتخابی عالی ب
 slug: mermaid-lame-dress-blue
 category: girls
 gender: girls
-price: "5998000"
+price: ""
 currency: IRT
 options:
   - name: "اندازه"
@@ -33,6 +33,7 @@ images:
   - /assets/images/products/girls/mermaid-lame-dress-blue/mermaid-lame-dress-blue-16.webp
   - /assets/images/products/girls/mermaid-lame-dress-blue/mermaid-lame-dress-blue-17.webp
   - /assets/images/products/girls/mermaid-lame-dress-blue/mermaid-lame-dress-blue-18.webp
+price_group: "tier_1"
 ---
 
 # لباس پری دریایی پارچه لمه آبی

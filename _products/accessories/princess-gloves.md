@@ -5,7 +5,7 @@ description: "دستکش کودک؛ مناسب جشن تولد، مهمانی و
 slug: "princess-gloves"
 category: accessories
 gender: unisex
-price: "898,000"
+price: ""
 currency: IRT
 images_dirs: ["/assets/images/products/accessories/princess-gloves/"]
 webzi_id: 1
@@ -46,6 +46,7 @@ images:
   - /assets/images/products/accessories/princess-gloves/princess-gloves-24.webp
   - /assets/images/products/accessories/princess-gloves/princess-gloves-25.webp
   - /assets/images/products/accessories/princess-gloves/princess-gloves-26.webp
+price_group: "tier_8"
 ---
 
 <!-- AUTO:START -->

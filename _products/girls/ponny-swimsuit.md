@@ -5,8 +5,8 @@ description: "پیراهن توری پونی؛ مناسب جشن تولد، مه
 slug: "ponny-swimsuit"
 category: girls
 gender: girls
-price: "998000"
-price_group: ""
+price: ""
+price_group: "tier_3"
 currency: IRT
 images_dirs: ["/assets/images/products/girls/ponny-swimsuit/"]
 webzi_id: 45427

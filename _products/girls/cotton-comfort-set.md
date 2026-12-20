@@ -5,8 +5,8 @@ description: "ست کودک؛ مناسب جشن تولد، مهمانی تم‌�
 slug: "cotton-comfort-set"
 category: girls
 gender: girls
-price: "1298000"
-price_group: ""
+price: ""
+price_group: "p_1298000"
 currency: IRT
 images_dirs: ["/assets/images/products/girls/cotton-comfort-set/"]
 webzi_id: 45351

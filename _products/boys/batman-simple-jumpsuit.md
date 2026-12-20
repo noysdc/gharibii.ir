@@ -5,7 +5,7 @@ description: "سرهمی با تم بتمن. مناسب جشن تولد، مهم
 slug: batman-simple-jumpsuit
 category: boys
 gender: boys
-price: "3998000"
+price: ""
 currency: IRT
 options:
   - name: "اندازه"
@@ -19,6 +19,7 @@ images:
   - /assets/images/products/boys/batman-simple-jumpsuit/batman-simple-jumpsuit-2.webp
   - /assets/images/products/boys/batman-simple-jumpsuit/batman-simple-jumpsuit-3.webp
   - /assets/images/products/boys/batman-simple-jumpsuit/batman-simple-jumpsuit-4.webp
+price_group: "tier_10"
 ---
 
 # لباس سرهمی ساده بتمن

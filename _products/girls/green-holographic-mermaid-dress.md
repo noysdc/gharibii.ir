@@ -5,7 +5,7 @@ description: "لباس با تم پری دریایی. انتخابی عالی ب
 slug: green-holographic-mermaid-dress
 category: girls
 gender: girls
-price: "5998000"
+price: ""
 currency: IRT
 options:
   - name: "اندازه"
@@ -21,6 +21,7 @@ images:
   - /assets/images/products/girls/green-holographic-mermaid-dress/green-holographic-mermaid-dress-4.webp
   - /assets/images/products/girls/green-holographic-mermaid-dress/green-holographic-mermaid-dress-5.webp
   - /assets/images/products/girls/green-holographic-mermaid-dress/green-holographic-mermaid-dress-6.webp
+price_group: "tier_1"
 ---
 
 # لباس پری دریایی هولوگرامی سبز
