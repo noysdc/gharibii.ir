@@ -5,8 +5,8 @@ description: "سرهمی عضلانی با تم هالک. مناسب جشن تو
 slug: "hulk-muscle-jumpsuit"
 category: boys
 gender: boys
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/boys/hulk-muscle-jumpsuit/"]
 webzi_id: 7

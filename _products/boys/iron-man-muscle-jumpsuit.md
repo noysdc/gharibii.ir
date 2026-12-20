@@ -5,8 +5,8 @@ description: "سرهمی عضلانی با تم آیرون من. مناسب جش
 slug: "iron-man-muscle-jumpsuit"
 category: boys
 gender: boys
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/boys/iron-man-muscle-jumpsuit/"]
 webzi_id: 45377

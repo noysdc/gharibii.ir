@@ -5,8 +5,8 @@ description: "تل موی رنگی کودک؛ مناسب تولد، مهمانی
 slug: "colored-hair-tinsel"
 category: crown-wand
 gender: girls
-price_group: "out_of_stock"
-price: "0"
+price_group: ""
+price: "898000"
 currency: IRT
 images_dirs: ["/assets/images/products/wands-crowns/colored-hair-tinsel/"]
 webzi_id: 45362

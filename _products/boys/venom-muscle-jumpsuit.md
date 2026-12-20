@@ -5,8 +5,8 @@ description: "سرهمی عضلانی با تم ونوم. انتخابی هیج�
 slug: "venom-muscle-jumpsuit"
 category: boys
 gender: boys
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/boys/venom-muscle-jumpsuit/"]
 webzi_id: 45384

@@ -5,8 +5,8 @@ description: "سرهمی عضلانی با تم فلش. انتخابی هیجا�
 slug: "flash-muscle-jumpsuit"
 category: boys
 gender: boys
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/boys/flash-muscle-jumpsuit/"]
 webzi_id: 45379

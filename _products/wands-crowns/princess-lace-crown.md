@@ -7,7 +7,7 @@ category: crown-wand
 gender: girls
 price: ""
 price_group: ""
-price: "1298000"
+price: "1598000"
 currency: IRT
 images_dirs: ["/assets/images/products/wands-crowns/princess-lace-crown/"]
 webzi_id: 45417

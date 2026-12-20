@@ -5,8 +5,8 @@ description: "تیشرت کودک؛ مناسب استایل روزمره و هد
 slug: "boys-character-tshirt"
 category: boys
 gender: boys
-price: ""
-price_group: "tier_3"
+price: "1598000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/boys/boys-character-tshirt/"]
 webzi_id: 45360

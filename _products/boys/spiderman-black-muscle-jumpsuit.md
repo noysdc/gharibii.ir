@@ -5,8 +5,8 @@ description: "سرهمی عضلانی با تم اسپایدرمن. مناسب �
 slug: "spiderman-black-muscle-jumpsuit"
 category: boys
 gender: boys
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/boys/spiderman-black-muscle-jumpsuit/"]
 webzi_id: 45378
