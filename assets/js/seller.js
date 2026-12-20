@@ -493,11 +493,11 @@
         if (hid.indexOf(m.code) >= 0) return;
         var x = byCode[m.code], isNew = !x;
         if (!x) { x = { no: m.no, code: m.code, tok: '' }; h.push(x); byCode[m.code] = x; changed = true; }
-        var before = JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt, x.reversed, x.refundStatus, x.refundAmount]);
+        var before = JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt, x.reversed, x.refundStatus, x.refundAmount, x.cancelReason, x.reversal]);
         var was = !!x.paid;
         x.no = m.no || x.no; x.rev = m.rv || x.rev || 1; x.ts = m.ts || x.ts; x.exp = m.exp || x.exp; x.cust = m.cust || x.cust || ''; x.total = m.total || x.total;
         x.paid = !!m.paid; x.pvia = m.pv ? 'zp' : ''; x.pref = m.rf || ''; x.rep = m.rp || 0; x.ok = !!m.ck; x.cancelled = !!m.cancelled; x.cancelAt = m.ca || 0;
-        x.reversed = !!m.reversed; x.refundStatus = m.refundStatus || ''; x.refundAmount = Number(m.refundAmount) || 0;
+        x.reversed = !!m.reversed; x.refundStatus = m.refundStatus || ''; x.refundAmount = Number(m.refundAmount) || 0; x.cancelReason = m.cr || ''; x.reversal = x.reversed ? { reason: m.rr || '', refund: { status: x.refundStatus, amount: x.refundAmount } } : null;
         if (before !== JSON.stringify([x.no, x.rev, x.ts, x.exp, x.cust, x.total, x.paid, x.pvia, x.pref, x.rep, x.ok, x.cancelled, x.cancelAt, x.reversed, x.refundStatus, x.refundAmount])) changed = true;
         if (m.pv && !was && !isNew) fresh.push(x.no);
       });
