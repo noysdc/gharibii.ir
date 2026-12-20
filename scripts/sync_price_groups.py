@@ -95,6 +95,8 @@ def plan_sync(products, groups):
     for product in products:
         if product["oos"] or product["group"] == "out_of_stock":
             continue
+        if product["group"] and product["group"] not in groups:
+            continue
         price = product["price"]
         if price is not None and price > 0 and price not in price_to_key and price not in ambiguous:
             counts[price] += 1
