@@ -5,8 +5,8 @@ description: "لباس پرنسسی زیبای خفته اورورا با آست
 slug: "sleeping-beauty-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/sleeping-beauty-dress/"]
 webzi_id: 45331

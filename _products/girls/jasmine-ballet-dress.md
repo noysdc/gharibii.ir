@@ -5,8 +5,8 @@ description: "باله با تم جاسمین. مناسب کلاس باله، ا
 slug: "jasmine-ballet-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/jasmine-ballet-dress/"]
 webzi_id: 45337

@@ -5,8 +5,8 @@ description: "لباس با تم زیبای خفته. مناسب جشن تولد
 slug: "sleeping-beauty-dress-2"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/sleeping-beauty-dress-2/"]
 webzi_id: 45341

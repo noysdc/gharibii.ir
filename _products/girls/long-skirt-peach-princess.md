@@ -5,8 +5,8 @@ description: "دامن با تم پرنسس پیچ. مناسب مهمانی، ر
 slug: "long-skirt-peach-princess"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/long-skirt-peach-princess/"]
 webzi_id: 45371

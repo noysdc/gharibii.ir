@@ -5,8 +5,8 @@ description: "پیراهن توری با تم السا. مناسب جشن تول
 slug: "elsa-long-sleeve-lace-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "4998000"
+price_group: "1"
 currency: IRT
 images_dirs: ["/assets/images/products/girls/elsa-long-sleeve-lace-dress/"]
 webzi_id: 45436

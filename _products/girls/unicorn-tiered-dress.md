@@ -5,8 +5,8 @@ description: "لباس با تم تکشاخ. مناسب جشن تولد، مهم
 slug: "unicorn-tiered-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "p_2598000"
+price: "2998000"
+price_group: ""
 currency: IRT
 options:
   - name: "اندازه"

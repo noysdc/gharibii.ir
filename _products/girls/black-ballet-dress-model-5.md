@@ -5,7 +5,7 @@ description: "باله کودک؛ مناسب کلاس باله، اجرای رو
 slug: black-ballet-dress-model-5
 category: girls
 gender: girls
-price: ""
+price: "2998000"
 currency: IRT
 options:
   - name: "اندازه"
@@ -16,7 +16,7 @@ tags: ["باله دخترانه", "لباس باله", "پیراهن باله", 
 auto_sig: "d=eae45e5a;g=4049eb72"
 images:
   - /assets/images/products/girls/black-ballet-dress-model-5/black-ballet-dress-model-5-1.webp
-price_group: "tier_1"
+price_group: ""
 ---
 
 # لباس رقص باله مشکی مدل ۵

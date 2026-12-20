@@ -5,8 +5,8 @@ description: "پیراهن توری کودک؛ مناسب جشن تولد، مه
 slug: "rainbow-lace-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "p_798000"
+price: "998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/rainbow-lace-dress/"]
 webzi_id: 45358

@@ -5,8 +5,8 @@ description: "پیراهن توری با تم پونی. انتخابی زیبا 
 slug: "my-little-pony-lace-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "p_798000"
+price: "998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/my-little-pony-lace-dress/"]
 webzi_id: 45427

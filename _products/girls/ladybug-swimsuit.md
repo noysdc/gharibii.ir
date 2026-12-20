@@ -4,13 +4,12 @@ title: "مایو دامن دار دختر کفشدوزکی"
 slug: "ladybug-swimsuit"
 category: girls
 gender: girls
-price: "0"
-price_group: "out_of_stock"
+price: "998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/ladybug-swimsuit/"]
 needs_review: true
-# ⚠️ این محصول در فایل CSV وجود نداشت و به صورت خودکار ساخته شده است.
-# لطفا اطلاعات، قیمت و توضیحات را به صورت دستی وارد کنید.
+
 
 images:
 
@@ -18,4 +17,3 @@ images:
 
 ---
 
-توضیحات محصول را اینجا بنویسید...

@@ -5,8 +5,8 @@ description: "پیراهن مجلسی با تم مینی موس. مناسب جش
 slug: "minnie-mouse-formal-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_5"
+price: "1998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/minnie-mouse-formal-dress/"]
 webzi_id: 45346

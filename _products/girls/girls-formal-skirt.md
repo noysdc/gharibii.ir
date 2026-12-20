@@ -5,7 +5,7 @@ description: "دامن کودک؛ مناسب مهمانی، رقص، تولد و
 slug: "girls-formal-skirt"
 category: girls
 gender: girls
-price: "1798000"
+price: "1998000"
 price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/girls-formal-skirt/"]

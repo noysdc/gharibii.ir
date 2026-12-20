@@ -5,8 +5,8 @@ description: "پیراهن توری با تم هلو کیتی. مناسب جشن
 slug: "hello-kitty-lace-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "p_2598000"
+price: "2998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/hello-kitty-lace-dress/"]
 webzi_id: 45424

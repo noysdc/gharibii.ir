@@ -5,8 +5,8 @@ description: "لباس با تم سگ‌های نگهبان. انتخابی عا
 slug: "paw-patrol-dress"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_9"
+price: "2998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/paw-patrol-dress/"]
 webzi_id: 45359

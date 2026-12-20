@@ -5,8 +5,8 @@ description: "خرید لباس رومی هانتریکس با کت سرمه‌�
 slug: "kpop-huntrix-rumi-2"
 category: girls
 gender: girls
-price: ""
-price_group: "tier_1"
+price: "5998000"
+price_group: ""
 currency: IRT
 images_dirs: ["/assets/images/products/girls/kpop-huntrix-rumi-2/"]
 webzi_id: 45447
