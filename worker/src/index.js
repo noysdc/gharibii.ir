@@ -486,7 +486,7 @@ async function cancelInvoice(req, env, ctx, code) {
   const dateText = String(b.date || '');
   let effectiveAt = num(rec.cancelled && rec.cancelled.at) || now;
   if (dateText) {
-    const dm = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateText);
+    const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateText);
     if (!dm) return reply(req, env, { error: 'bad_cancel_date' }, 400);
     const gy=Number(dm[1]), gm=Number(dm[2]), gd=Number(dm[3]);
     const utc=Date.UTC(gy,gm-1,gd), check=new Date(utc);
@@ -502,8 +502,8 @@ async function cancelInvoice(req, env, ctx, code) {
     await putRec(env,code,rec,m);
     const first=!oldCancel;
     notify(env,ctx,(first?'🚫 فاکتور باطل شد':'✏️ اطلاعات ابطال فاکتور ویرایش شد')+
-      '\\nفاکتور: '+(m.no||code)+'\\nتاریخ ابطال: '+new Date(effectiveAt*1000).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})+
-      (reason?'\\nعلت: '+reason:'')+'\\n🔗 '+linkOf(env,code));
+      '\nفاکتور: '+(m.no||code)+'\nتاریخ ابطال: '+new Date(effectiveAt*1000).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})+
+      (reason?'\nعلت: '+reason:'')+'\n🔗 '+linkOf(env,code));
   }
   return reply(req,env,{ok:true,cancelled:rec.cancelled});
 }
