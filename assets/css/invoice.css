@@ -172,9 +172,11 @@ textarea{resize:vertical}
 .h-text{flex:1;min-width:0}
 .h-store{font-size:14px;color:var(--v-muted)}
 .h-title{font-size:26px;font-weight:700;color:var(--v-title);line-height:1.4}
-.h-status{flex:none;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--v-warn);border:1px solid var(--v-warn-b);color:var(--v-warn-ink)}
-.h-status.paid{background:var(--v-ok);border-color:var(--v-ok-b);color:var(--v-ok-ink)}
-.h-status.late{color:var(--v-bad);border-color:var(--v-bad)}
+.h-status{display:inline-flex;align-items:center;justify-content:center;flex:none;max-width:48%;padding:5px 13px;border:2px double #c58a16;border-radius:8px;font-size:12.5px;font-weight:800;line-height:1.55;letter-spacing:-.15px;background:#fff3cf;color:#80520a;box-shadow:0 2px 0 rgba(128,82,10,.12);transform:rotate(-1.5deg);text-align:center;white-space:normal}
+.h-status.paid{background:#d9f7e9;border-color:#079568;color:#075b42;box-shadow:0 2px 0 rgba(7,91,66,.14)}
+.h-status.cancelled{background:#ffe0e4;border-color:#d92d4b;color:#94152d;box-shadow:0 2px 0 rgba(148,21,45,.13)}
+.h-status.reversed{background:#fce0ef;border-color:#bd3678;color:#81204f;box-shadow:0 2px 0 rgba(129,32,79,.13)}
+.h-status.late{background:#ffead2;border-color:#e87918;color:#91420b;box-shadow:0 2px 0 rgba(145,66,11,.13)}
 .inv-meta{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px;font-size:14px}
 .m-item{min-width:0;overflow-wrap:anywhere;padding:5px 12px;border-radius:14px;background:var(--g-card);border:1px solid var(--g-border);box-shadow:var(--g-edge)}
 .m-item span{color:var(--v-muted);margin-inline-end:6px}
@@ -198,8 +200,6 @@ textarea{resize:vertical}
 .t-warn{font-size:12.5px;color:var(--v-warn-ink);padding:4px 0}
 .inv-note{margin-top:10px;font-size:14px;padding:8px 14px;border:1px dashed var(--v-line);border-radius:16px}
 .inv-foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--v-line);text-align:center;font-size:13px;color:var(--v-muted)}
-.inv-stamp.paid{border-color:rgba(15,127,99,.5);color:rgba(15,127,99,.6)}
-.inv-stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:5px solid rgba(192,40,62,.5);color:rgba(192,40,62,.55);font-size:46px;font-weight:700;padding:4px 26px;border-radius:14px;pointer-events:none;white-space:nowrap}
 .inv-sheet.is-expired .inv-rows{opacity:.75}
 /* نسخهٔ خروجی (عکس/PDF): همان ظاهر، بدون بلر (html2canvas از آن پشتیبانی نمی‌کند) روی پس‌زمینهٔ رنگی هم‌تم */
 .inv-export{position:fixed;left:-10000px;top:0;width:800px;padding:20px;z-index:-1;background-color:var(--exp-base);background-image:linear-gradient(160deg,var(--exp-1) 0%,var(--exp-2) 50%,var(--exp-3) 100%)}
@@ -431,7 +431,6 @@ select option{background:var(--surface);color:var(--ink)}
   .sheet-scroll .r-contact{max-width:none;flex:1 1 100%}
   .sheet-scroll .inv-totals{padding:8px 12px}
   .sheet-scroll .inv-totals .t-grand{font-size:17px}
-  .sheet-scroll .inv-stamp{font-size:32px;border-width:4px;padding:2px 16px}
 }
 @media (max-width:360px){
   .view-actions-row,.view-actions-row.two{grid-template-columns:1fr}
@@ -824,6 +823,5 @@ html[data-theme="dark"]{--sd-line:rgba(143,224,232,.32);--sd-dot:#5fd0dc;--sd-gl
 
 
 /* وضعیت فاکتور باطل‌شده */
-.h-chip.h-cancelled,.h-status.cancelled{background:rgba(192,40,62,.12);border-color:rgba(192,40,62,.42);color:var(--bad)}
+.h-chip.h-cancelled{background:rgba(192,40,62,.12);border-color:rgba(192,40,62,.42);color:var(--bad)}
 .inv-notice.is-cancelled{border-color:rgba(192,40,62,.45);color:var(--bad)}
-.inv-stamp.cancelled{color:var(--bad);border-color:var(--bad)}

@@ -425,7 +425,7 @@
       '<div class="inv-head" data-brk>' +
         '<img class="h-logo" src="' + BASE + '/assets/images/gharibii-store-logo.webp" alt="" width="64" height="64" crossorigin="anonymous">' +
         '<div class="h-text"><div class="h-store">' + esc(store) + '</div><div class="h-title">فاکتور</div></div>' +
-        '<span class="h-status' + (inv.reversal ? ' cancelled' : (inv.paid ? ' paid' : (cancelled ? ' cancelled' : (expired ? ' late' : '')))) + '">' + (inv.reversal ? '↩️ سفارش لغوشده' : (inv.paid ? '✅ پرداخت‌شده' : (cancelled ? '🚫 باطل‌شده' : (expired ? '⌛ مهلت تمام شده' : '⏳ در انتظار پرداخت'))) ) + '</span>' +
+        '<span class="h-status' + (inv.reversal ? ' reversed' : (inv.paid ? ' paid' : (cancelled ? ' cancelled' : (expired ? ' late' : '')))) + '">' + (inv.reversal ? '↩️ سفارش لغو شد' : (inv.paid ? '✓ پرداخت شد' : (cancelled ? '✕ باطل شد' : (expired ? '⌛ منقضی شد' : '◷ در انتظار پرداخت'))) ) + '</span>' +
       '</div>' +
       '<div class="inv-meta" data-brk>' + meta + '</div>' +
       custBox +
@@ -435,7 +435,6 @@
       payBox +
       (inv.note ? '<div class="inv-note" data-brk><b>یادداشت:</b> ' + esc(inv.note) + '</div>' : '') +
       '<div class="inv-foot" data-brk>' + (foot.length ? foot.join('<br>') + '<br>' : '') + 'با تشکر از اعتماد شما 🎀</div>' +
-      (inv.reversal ? '<div class="inv-stamp cancelled" aria-hidden="true">سفارش لغو شد</div>' : (inv.paid ? '<div class="inv-stamp paid" aria-hidden="true">پرداخت شد</div>' : (cancelled ? '<div class="inv-stamp cancelled" aria-hidden="true">باطل شد</div>' : (expired ? '<div class="inv-stamp" aria-hidden="true">منقضی شده</div>' : '')))) +
     '</div>';
   }
   function fixImages(root) {
