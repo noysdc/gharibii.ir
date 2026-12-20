@@ -278,39 +278,147 @@ async function listAll(env) {
 }
 
 /* ---------- گزارش‌ها ---------- */
+/* گزارش هر دوره دو نمای جدا دارد:
+   ۱) فاکتورهای صادرشده در دوره و وضعیت فعلی آن‌ها
+   ۲) رخدادهای مالی/عملیاتی که زمان وقوعشان داخل همان دوره است.
+   پرداخت اصلی با لغو سفارش یا بازپرداخت از تاریخچه حذف نمی‌شود. */
 function summarize(rows, nowSec) {
   const paid = rows.filter((r) => r.m.paid);
   const cancelled = rows.filter((r) => r.m.cancelled);
   const open = rows.filter((r) => !r.m.paid && !r.m.cancelled && r.m.exp > nowSec);
   const lost = rows.filter((r) => !r.m.paid && !r.m.cancelled && r.m.exp <= nowSec);
   const sum = (a) => a.reduce((s, r) => s + (r.m.total || 0), 0);
-  return { n: rows.length, paid: paid.length, paidSum: sum(paid), open: open.length, openSum: sum(open), lost: lost.length, lostSum: sum(lost), cancelled: cancelled.length, cancelledSum: sum(cancelled), allSum: sum(rows), avg: paid.length ? Math.round(sum(paid) / paid.length) : 0 };
+  const eligible = Math.max(0, rows.length - cancelled.length);
+  return { n: rows.length, paid: paid.length, paidSum: sum(paid), open: open.length, openSum: sum(open),
+    lost: lost.length, lostSum: sum(lost), cancelled: cancelled.length, cancelledSum: sum(cancelled),
+    allSum: sum(rows), avg: paid.length ? Math.round(sum(paid) / paid.length) : 0,
+    rate: eligible ? Math.round((paid.length / eligible) * 100) : 0 };
 }
-function reportText(title, s) {
-  const rate = s.n ? Math.round((s.paid / s.n) * 100) : 0;
+function inPeriod(value, startSec, endSec) {
+  const n = num(value);
+  return n >= startSec && n < endSec;
+}
+function persianMonthStartSec(year, month, nearSec) {
+  const target = Number(year) * 100 + Number(month);
+  let lo = nearSec - 75 * 86400, hi = nearSec + 2 * 86400;
+  const keyAt = (sec) => {
+    const t = tehran(new Date(sec * 1000));
+    return Number(t.y) * 100 + Number(t.mo);
+  };
+  /* اولین ثانیه‌ای که ماه شمسی به ماه هدف می‌رسد؛ مستقل از طول ماه و DST */
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (keyAt(mid) >= target) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (true) {
+      const i = next++;
+      if (i >= items.length) return;
+      out[i] = await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return out;
+}
+async function reportEvents(env, all, startSec, endSec) {
+  const paid = all.filter((r) => r.m.paid && inPeriod(r.m.pa, startSec, endSec));
+  const cancelled = all.filter((r) => r.m.cancelled && inPeriod(r.m.ca, startSec, endSec));
+  const reversed = all.filter((r) => r.m.reversed);
+  /* تاریخچهٔ کامل بازپرداخت فقط برای فاکتورهای لغوشدهٔ پرداخت‌شده خوانده می‌شود؛
+     تعداد درخواست‌های هم‌زمان محدود است تا گزارش باعث جهش بی‌رویهٔ KV read نشود. */
+  const records = await mapLimit(reversed, 20, async (r) => ({ row: r, rec: await getRec(env, r.code) }));
+  let refundCount = 0, refundAmount = 0, pendingCount = 0, pendingAmount = 0;
+  records.forEach(({ row, rec }) => {
+    const reversal = rec && rec.reversal;
+    const refund = reversal && reversal.refund;
+    if (!refund) return;
+    const history = Array.isArray(refund.history) ? refund.history : [];
+    if (!history.length) {
+      /* سازگاری با رکوردهای قدیمی که history ندارند */
+      if (inPeriod(reversal.updatedAt || reversal.at || row.m.ra, startSec, endSec)) {
+        if (refund.status === 'pending') { pendingCount++; pendingAmount += num(refund.amount); }
+        if (refund.status === 'partial' || refund.status === 'refunded') {
+          if (num(refund.amount) > 0) { refundCount++; refundAmount += num(refund.amount); }
+        }
+      }
+      return;
+    }
+    let previousActual = 0, previousStatus = 'not_refunded';
+    history.forEach((entry) => {
+      const status = String(entry && entry.status || 'not_refunded');
+      const amount = num(entry && entry.amount);
+      const actual = status === 'partial' || status === 'refunded' ? amount : 0;
+      const delta = actual - previousActual;
+      if (inPeriod(entry && entry.at, startSec, endSec)) {
+        if (status === 'pending' && previousStatus !== 'pending') {
+          pendingCount++;
+          pendingAmount += amount;
+        }
+        if (delta > 0) {
+          refundCount++;
+          refundAmount += delta;
+        }
+      }
+      previousActual = actual;
+      previousStatus = status;
+    });
+  });
+  const sum = (rows) => rows.reduce((total, r) => total + num(r.m.total), 0);
+  const gross = sum(paid);
+  return {
+    paidCount: paid.length, gross: gross,
+    cancelledCount: cancelled.length, cancelledSum: sum(cancelled),
+    reversedCount: all.filter((r) => r.m.reversed && inPeriod(r.m.ra, startSec, endSec)).length,
+    refundCount: refundCount, refundAmount: refundAmount,
+    pendingCount: pendingCount, pendingAmount: pendingAmount,
+    net: gross - refundAmount
+  };
+}
+function reportText(title, s, e) {
   return '📊 ' + title + '\n\n' +
-    '🧾 فاکتور صادرشده: ' + fa(s.n) + ' (جمع ' + money(s.allSum) + ')\n' +
-    '✅ پرداخت‌شده: ' + fa(s.paid) + ' — ' + money(s.paidSum) + '\n' +
+    '【فاکتورهای صادرشده در این دوره】\n' +
+    '🧾 تعداد فاکتور: ' + fa(s.n) + ' — ' + money(s.allSum) + '\n' +
+    '✅ پرداخت‌شده در وضعیت فعلی (شامل سفارش‌های لغوشده): ' + fa(s.paid) + ' — ' + money(s.paidSum) + '\n' +
     '⏳ منتظر پرداخت: ' + fa(s.open) + ' — ' + money(s.openSum) + '\n' +
-    '⌛ مهلت‌گذشته و پرداخت‌نشده: ' + fa(s.lost) + ' — ' + money(s.lostSum) + '\n' +
-    '🚫 باطل‌شده: ' + fa(s.cancelled || 0) + ' — ' + money(s.cancelledSum || 0) + '\n' +
-    '📈 نرخ تبدیل: ٪' + fa(rate) + (s.paid ? '  |  میانگین فاکتور پرداخت‌شده: ' + money(s.avg) : '');
+    '⌛ منقضی و پرداخت‌نشده: ' + fa(s.lost) + ' — ' + money(s.lostSum) + '\n' +
+    '🚫 باطل‌شده پیش از پرداخت: ' + fa(s.cancelled) + ' — ' + money(s.cancelledSum) + '\n' +
+    '📈 نرخ تبدیل فاکتورهای غیرِباطل‌شده: ٪' + fa(s.rate) +
+    (s.paid ? '  |  میانگین فاکتور پرداخت‌شده: ' + money(s.avg) : '') + '\n\n' +
+    '【رخدادهای ثبت‌شده در همین دوره】\n' +
+    '💳 پرداخت تأییدشده: ' + fa(e.paidCount) + ' — ' + money(e.gross) + '\n' +
+    '↩️ سفارش لغوشده پس از پرداخت: ' + fa(e.reversedCount) + '\n' +
+    '💸 بازپرداخت ثبت‌شده/انجام‌شده: ' + fa(e.refundCount) + ' — ' + money(e.refundAmount) + '\n' +
+    '🕓 درخواست بازپرداخت با وضعیت انتظار هنگام ثبت: ' + fa(e.pendingCount) + ' — ' + money(e.pendingAmount) + '\n' +
+    '🚫 ابطال فاکتور پرداخت‌نشده: ' + fa(e.cancelledCount) + ' — ' + money(e.cancelledSum) + '\n' +
+    '📉 خالص جریان وجه این دوره: ' + money(e.net);
 }
 async function makeReport(env, period, now) {
   const all = await listAll(env), nowSec = Math.floor(now.getTime() / 1000);
+  let startSec, endSec = nowSec, label;
   if (period === 'month') {
-    const t = tehran(now);
-    let y = Number(t.y), mo = Number(t.mo) - 1;
-    if (mo < 1) { mo = 12; y -= 1; }
-    const prefix = String(y).slice(-2) + String(mo).padStart(2, '0');
-    const rows = all.filter((r) => r.code.indexOf(prefix) === 0);
-    const label = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: TZ, month: 'long', year: 'numeric' }).format(new Date(now.getTime() - 3 * 86400000));
-    return reportText('گزارش ماهانه — ' + label, summarize(rows, nowSec));
+    const current = tehran(now);
+    let previousYear = Number(current.y), previousMonth = Number(current.mo) - 1;
+    if (previousMonth < 1) { previousMonth = 12; previousYear--; }
+    const currentStart = persianMonthStartSec(current.y, current.mo, nowSec);
+    startSec = persianMonthStartSec(previousYear, previousMonth, nowSec);
+    endSec = currentStart;
+    label = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: TZ, month: 'long', year: 'numeric' })
+      .format(new Date(startSec * 1000));
+  } else {
+    startSec = nowSec - 7 * 86400;
+    label = faDate(startSec).split(' ساعت')[0] + ' تا ' + faDate(endSec).split(' ساعت')[0];
   }
-  const rows = all.filter((r) => (r.m.ts || 0) >= nowSec - 7 * 86400);
-  return reportText('گزارش هفتگی — ' + faDate(nowSec - 7 * 86400).split(' ساعت')[0] + ' تا ' + faDate(nowSec).split(' ساعت')[0], summarize(rows, nowSec));
+  const issued = all.filter((r) => inPeriod(r.m.ts, startSec, endSec));
+  const summary = summarize(issued, nowSec);
+  const events = await reportEvents(env, all, startSec, endSec);
+  return reportText((period === 'month' ? 'گزارش ماهانه — ' : 'گزارش هفتگی — ') + label, summary, events);
 }
-
 /* ---------- مسیرها ---------- */
 async function readJson(req) { try { return await req.json(); } catch (e) { return null; } }
 
