@@ -174,6 +174,8 @@
     $('v-contact').hidden = !expired || !!inv.cancelled;
     $('view-note').textContent = inv.cancelled
       ? 'این فاکتور توسط فروشنده باطل شده است و دیگر امکان پرداخت آن وجود ندارد.'
+      : inv.reversal
+      ? 'سفارش این فاکتور لغو شده است. وضعیت بازپرداخت وجه در ادامه مشخص شده است.'
       : inv.paid
       ? 'این فاکتور تأیید و پرداخت‌شده است. برای نگهداری، عکس یا PDF آن را ذخیره کنید.'
       : expired
@@ -183,6 +185,12 @@
     if (inv.cancelled) {
       state.hidden = false; state.className = 'view-state bad';
       state.textContent = 'این فاکتور باطل شده است 🚫 — برای ثبت سفارش با فروشنده تماس بگیرید.';
+    } else if (inv.reversal) {
+      var refundLabels = { not_refunded: 'هنوز انجام نشده', pending: 'در انتظار انجام', partial: 'به‌صورت جزئی', refunded: 'کامل انجام شده' };
+      var refund = inv.reversal.refund || {};
+      state.hidden = false; state.className = 'view-state bad';
+      state.textContent = 'سفارش لغو شده است. وضعیت بازپرداخت: ' + (refundLabels[refund.status] || 'در حال بررسی') +
+        (Number(refund.amount) > 0 ? ' — مبلغ ثبت‌شده: ' + G.money(Number(refund.amount)) : '') + '.';
     } else if (inv.paid) {
       state.hidden = false; state.className = 'view-state';
       state.textContent = 'پرداخت این فاکتور تأیید شده است ✅ — می‌توانید PDF یا عکس آن را ذخیره کنید.';
