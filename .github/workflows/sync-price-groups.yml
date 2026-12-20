@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
+      - name: Run price synchronization regression tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Run sync_price_groups.py
         env:
           MODE: ${{ inputs.mode }}
