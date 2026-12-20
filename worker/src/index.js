@@ -776,7 +776,7 @@ export default {
         return reply(req, env, { text: text, sent: sent });
       }
       if (path === '/pay/callback' && req.method === 'GET') return await payCallback(req, env, ctx, url);
-      const m = path.match(/^\/invoices\/([^/]+)(\/report|\/pay|\/check|\/cancel)?$/);
+      const m = path.match(/^\/invoices\/([^/]+)(\/report|\/pay|\/check|\/cancel|\/reverse)?$/);
       if (m) {
         const code = m[1];
         if (!CODE_RE.test(code)) return reply(req, env, { error: 'bad_code' }, 400);
