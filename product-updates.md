@@ -113,14 +113,6 @@ products:
   sizes: []
   colors: []
   images: []
-- file: _products/accessories/elsa-frozen-dress-with-cape.md
-  category: accessories
-  category_name: اکسسوری
-  current_title: لباس پرنسسی السا فروزن | همراه شنل
-  title: ''
-  sizes: []
-  colors: []
-  images: []
 - file: _products/accessories/fake-nails.md
   category: accessories
   category_name: اکسسوری
@@ -637,6 +629,14 @@ products:
   category: girls
   category_name: لباس دخترانه
   current_title: خرید لباس پرنسسی السا فروزن | کالکشن ۲۰۲۶
+  title: ''
+  sizes: []
+  colors: []
+  images: []
+- file: _products/girls/elsa-frozen-dress-with-cape.md
+  category: girls
+  category_name: لباس دخترانه
+  current_title: لباس پرنسسی السا فروزن | همراه شنل
   title: ''
   sizes: []
   colors: []
