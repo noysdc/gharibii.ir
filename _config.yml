@@ -40,6 +40,14 @@ collections:
   products:
     output: true
     permalink: /products/:path/
+  articles:
+    output: true
+    permalink: /magazine/:slug/
+
+# ---------- مجلهٔ فروشگاه غریبی کیش ----------
+magazine_title: "مجلهٔ فروشگاه غریبی کیش"
+magazine_description: "قصه‌ها، شخصیت‌های کارتونی، دنیای انیمیشن و دانستنی‌های جذاب برای خانواده‌ها؛ در مجلهٔ فروشگاه غریبی کیش."
+magazine_url: "/magazine/"
 
 defaults:
   - scope:
@@ -51,6 +59,12 @@ defaults:
     values: { category: girls }
   - scope: { path: "_products/boys", type: products }
     values: { category: boys }
+  - scope:
+      path: ""
+      type: articles
+    values:
+      layout: magazine-article
+      magazine: true
   - scope: { path: "_products/bags-shoes", type: products }
     values: { category: bags-shoes }
   - scope: { path: "_products/wands-crowns", type: products }
@@ -86,7 +100,7 @@ channel_telegram: "Gharibii_irr"
 # ---------- هزینه ارسال + گمرک ----------
 # ⚠️ اینجا را برای تغییر هزینه ویرایش کن. مبلغ به تومان، برای هر سفارش (یک‌جا، شامل ارسال و گمرک)
 # مثال: ۴۵۰ هزار تومان = 450000
-shipping_customs_cost: 
+shipping_customs_cost:
 
 # ---------- پرداخت ----------
 # ۱) درگاه زرین‌پال (بدون لینک): true = دکمهٔ «پرداخت آنلاین» مبلغ را از Worker می‌گیرد و مشتری به صفحهٔ بانک می‌رود.
