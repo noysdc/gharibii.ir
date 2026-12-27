@@ -1448,3 +1448,8 @@ html[data-theme="dark"] .out-of-stock-label{color:#ff8a7a !important}
 @media(max-width:520px){
   .site-footer .footer-center > nav.footer-links.contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
 }
+
+
+/* نشانی باکس «با ما در ارتباط باشید» با آیکون‌های پین و نخل */
+.contact-panel .contact-panel-address{display:flex;align-items:center;justify-content:center;gap:.55rem;flex-wrap:wrap;line-height:1.9}
+.contact-panel .contact-panel-pin,.contact-panel .contact-panel-palm{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:1.05rem;line-height:1}
