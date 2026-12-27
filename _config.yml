@@ -43,6 +43,7 @@ collections:
   articles:
     output: true
     permalink: /magazine/:slug/
+    future: true
 
 # ---------- مجلهٔ فروشگاه غریبی کیش ----------
 magazine_title: "مجلهٔ فروشگاه غریبی کیش"
