@@ -1397,3 +1397,12 @@ html[data-theme="dark"] .out-of-stock-label{color:#ff8a7a !important}
   margin:0;
   text-align:center;
 }
+
+/* چیدمان یکدست لینک‌های فوتر در دسکتاپ، تبلت و موبایل */
+.site-footer .footer-links.contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;width:100%;max-width:58rem;margin:1rem auto 0}
+.site-footer .footer-links .contact-btn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.65rem;min-width:0;min-height:3.35rem;padding:.65rem .9rem;border-radius:1rem;text-align:start}
+.site-footer .footer-links .contact-btn-icon{display:inline-flex;flex:0 0 1.55rem;width:1.55rem;height:1.55rem;align-items:center;justify-content:center;font-size:1.05rem}
+.site-footer .footer-links .contact-btn-text{min-width:0;text-align:start;overflow-wrap:anywhere;font-size:.83rem;line-height:1.7}
+.site-footer .footer-links .contact-btn[aria-current="page"]{outline:2px solid rgba(10,102,112,.2);outline-offset:1px}
+@media(max-width:900px){.site-footer .footer-links.contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:44rem}}
+@media(max-width:520px){.site-footer .footer-links.contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.site-footer .footer-links .contact-btn{min-height:3.5rem;padding:.55rem .65rem;gap:.45rem;border-radius:.9rem}.site-footer .footer-links .contact-btn-icon{flex-basis:1.25rem;width:1.25rem;height:1.25rem;font-size:.95rem}.site-footer .footer-links .contact-btn-text{font-size:.72rem;line-height:1.65}}

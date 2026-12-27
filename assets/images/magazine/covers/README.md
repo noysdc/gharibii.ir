@@ -71,3 +71,11 @@
 - `online-shopping-checklist-cover.webp`
 - `kids-photo-outfit-cover.webp`
 - `character-birthday-planning-cover.webp`
+
+
+## کاور مقاله‌های تازه
+
+- `safe-costume-accessories-cover.webp`
+- `school-costume-cover.webp`
+- `sibling-costumes-cover.webp`
+- `character-gift-guide-cover.webp`
