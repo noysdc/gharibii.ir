@@ -30,6 +30,10 @@ layout: default
 
   <div class="magazine-article-body">
     {{ content }}
+    {% assign magazine_editorial_expansion = site.data.magazine_expansions[page.slug] %}
+    {% if magazine_editorial_expansion %}
+      <div class="magazine-editorial-expansion">{{ magazine_editorial_expansion | markdownify }}</div>
+    {% endif %}
   </div>
 
   {% if page.sources %}
