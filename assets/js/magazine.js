@@ -16,6 +16,27 @@
     return;
   }
 
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll("[data-magazine-filter]"));
+  var magazineCards = Array.prototype.slice.call(document.querySelectorAll(".magazine-card[data-section]"));
+  var activeFilter = "all";
+
+  function applyFilter() {
+    magazineCards.forEach(function (card) {
+      card.hidden = activeFilter !== "all" && card.getAttribute("data-section") !== activeFilter;
+    });
+    filterButtons.forEach(function (button) {
+      var active = button.getAttribute("data-magazine-filter") === activeFilter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+  filterButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      activeFilter = button.getAttribute("data-magazine-filter") || "all";
+      applyFilter();
+    });
+  });
+
   function normalize(value) {
     return String(value || "")
       .toLocaleLowerCase("fa")
@@ -83,6 +104,7 @@
     matches.forEach(function (article) { results.appendChild(makeCard(article)); });
   }
 
+  applyFilter();
   input.addEventListener("input", render);
   clear.addEventListener("click", function () {
     input.value = "";

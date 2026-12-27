@@ -87,3 +87,22 @@ html[data-theme="dark"] .magazine-cover-placeholder{background:linear-gradient(1
 @media(max-width:850px){.magazine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.magazine-intro-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.magazine-page{padding-top:.6rem}.magazine-hero-card{padding:1.25rem 1rem;border-radius:1.1rem}.magazine-hero-card>p{font-size:.88rem}.magazine-hero-facts{gap:.35rem}.magazine-hero-facts span{font-size:.69rem;padding:.32rem .55rem}.magazine-info-card,.magazine-search-wrap{padding:.9rem}.magazine-search-heading,.magazine-section-heading{align-items:flex-start;flex-direction:column;gap:.2rem}.magazine-grid{grid-template-columns:1fr;gap:.8rem}.magazine-card{border-radius:1rem}.magazine-card-body{padding:.9rem}.magazine-search-results{grid-template-columns:1fr}.magazine-article{padding-top:.6rem}.magazine-article-body{padding:1rem;font-size:.91rem}.magazine-article-footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.magazine-card{transition:none}}
+
+/* دسته‌بندی پنج‌گانه و فیلترهای مجله */
+.magazine-categories{margin:1rem 0 1.7rem;padding:1.15rem 1.2rem;border:1px solid var(--line);border-radius:1.2rem;background:var(--surface);box-shadow:0 7px 22px rgba(10,40,50,.045)}
+.magazine-category-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.magazine-category-heading h2{margin:.2rem 0 0;color:var(--ink);font-size:1.12rem}
+.magazine-category-heading p{margin:0;color:var(--muted);font-size:.8rem}
+.magazine-filter-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.magazine-filter{min-height:2.55rem;padding:.48rem .9rem;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.62);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.magazine-filter:hover{transform:translateY(-1px);border-color:var(--sea)}
+.magazine-filter.is-active{background:var(--sea);border-color:var(--sea);color:#fff;box-shadow:0 4px 12px rgba(10,102,112,.18)}
+.magazine-category-descriptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem 1.1rem;margin-top:.85rem}
+.magazine-category-descriptions p{margin:0;color:var(--muted);font-size:.75rem;line-height:1.8}
+.magazine-category-descriptions strong{color:var(--sea-deep)}
+.magazine-card[hidden]{display:none!important}
+html[data-theme="dark"] .magazine-categories{background:rgba(30,45,55,.58);border-color:rgba(150,180,200,.22)}
+html[data-theme="dark"] .magazine-filter{background:rgba(30,45,55,.7);border-color:rgba(150,180,200,.22);color:var(--ink)}
+html[data-theme="dark"] .magazine-filter.is-active{background:var(--sea);color:#fff}
+@media(max-width:850px){.magazine-category-descriptions{grid-template-columns:1fr}}
+@media(max-width:600px){.magazine-categories{padding:.9rem}.magazine-category-heading{align-items:flex-start;flex-direction:column;gap:.2rem}.magazine-filter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.magazine-filter{padding:.5rem .55rem;font-size:.72rem;white-space:normal;line-height:1.65}.magazine-filter:first-child{grid-column:1/-1}}
