@@ -1417,3 +1417,15 @@ html[data-theme="dark"] .out-of-stock-label{color:#ff8a7a !important}
 
 /* در موبایل، نشانی بلند در ردیف مستقل و خوانا نمایش داده شود */
 @media(max-width:520px){.site-footer .footer-links.contact-grid{grid-template-columns:1fr;max-width:100%}}
+
+
+/* بازگرداندن هر دو نشان آدرس و چیدمان متعادل دکمه‌های تماس */
+.site-footer .footer-links.contact-grid{display:flex;justify-content:center;align-items:stretch;gap:1rem;width:100%;max-width:100%;margin-inline:auto}
+.site-footer .footer-links.contact-grid .contact-btn{display:flex;flex:0 1 auto;align-items:center;justify-content:center;gap:.55rem;width:auto;min-width:15rem;max-width:none;text-align:center;white-space:nowrap;padding:.8rem 1.15rem}
+.site-footer .footer-links.contact-grid .contact-btn-address{min-width:30rem;padding-inline:1.5rem}
+.site-footer .footer-links.contact-grid .contact-btn-text{white-space:nowrap;overflow:visible;text-overflow:clip;text-align:center;overflow-wrap:normal}
+.site-footer .contact-btn-palm{flex:0 0 auto;margin-inline-start:.15rem}
+.site-footer .map-bar{justify-content:center}
+.site-footer .map-palm{font-size:1.1rem;line-height:1;flex:0 0 auto}
+@media(max-width:760px){.site-footer .footer-links.contact-grid{flex-wrap:wrap;gap:.65rem}.site-footer .footer-links.contact-grid .contact-btn{min-width:13rem}.site-footer .footer-links.contact-grid .contact-btn-address{min-width:min(100%,25rem)}}
+@media(max-width:520px){.site-footer .footer-links.contact-grid{display:flex;flex-direction:column;align-items:center}.site-footer .footer-links.contact-grid .contact-btn{width:100%;max-width:100%;min-width:0;white-space:normal}.site-footer .footer-links.contact-grid .contact-btn-address{min-width:0}.site-footer .footer-links.contact-grid .contact-btn-text{white-space:normal}}
