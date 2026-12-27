@@ -85,6 +85,9 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
   <link rel="stylesheet" href="{{ '/assets/css/extra.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
   <link rel="stylesheet" href="{{ '/assets/css/glass.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
+  {%- if page.magazine %}
+  <link rel="stylesheet" href="{{ '/assets/css/magazine.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
+  {%- endif %}
   {%- if page.url == '/' %}
   <script type="application/ld+json">
   {
@@ -113,7 +116,7 @@
   </script>
   {%- endif %}
 </head>
-<body{% if page.layout == 'product' %} class="is-product"{% endif %}>
+<body{% if page.layout == 'product' %} class="is-product"{% elsif page.magazine %} class="is-magazine"{% endif %}>
   <!-- صفحهٔ لودینگ اپ نصب‌شده: همان لوگو و تم هولوگرامی هدر (فقط داخل اپ و یک بار در هر نشست دیده می‌شود) -->
   <div class="app-splash" id="app-splash" aria-hidden="true">
     <div class="app-splash-inner">
