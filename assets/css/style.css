@@ -1413,3 +1413,7 @@ html[data-theme="dark"] .out-of-stock-label{color:#ff8a7a !important}
 .footer-links.contact-grid .contact-btn{width:100%;min-width:0;min-height:3.25rem;justify-content:center;border-radius:1rem;padding:.65rem .9rem}
 .footer-links.contact-grid .contact-btn-text{overflow-wrap:anywhere;text-align:center;line-height:1.75}
 @media(max-width:520px){.footer-links.contact-grid{grid-template-columns:1fr}.footer-links.contact-grid .contact-btn{border-radius:1rem}}
+
+
+/* در موبایل، نشانی بلند در ردیف مستقل و خوانا نمایش داده شود */
+@media(max-width:520px){.site-footer .footer-links.contact-grid{grid-template-columns:1fr;max-width:100%}}
