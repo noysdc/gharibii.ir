@@ -23,6 +23,17 @@ magazine: true
     <p>داستان‌ها و دانستنی‌هایی دربارهٔ شخصیت‌های محبوب کودکان</p>
   </div>
 
+  <div class="magazine-search-wrap">
+    <label for="magazine-search">جست‌وجو در مجله</label>
+    <div class="magazine-search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="magazine-search" type="search" placeholder="مثلاً سیندرلا، سوفیا، السا..." autocomplete="off" aria-controls="magazine-search-results">
+      <button type="button" id="magazine-search-clear" aria-label="پاک کردن جست‌وجو" hidden>×</button>
+    </div>
+    <p class="magazine-search-hint">عنوان مقاله، شخصیت یا موضوع موردنظرت را بنویس.</p>
+    <div id="magazine-search-results" class="magazine-search-results" aria-live="polite" hidden></div>
+  </div>
+
   {% assign magazine_articles = site.articles | where_exp: "article", "article.published != false" | sort: "date" | reverse %}
   {% if magazine_articles.size > 0 %}
   <div class="magazine-grid">
@@ -55,3 +66,6 @@ magazine: true
   <h2>مجله‌ای برای کشف دنیای شخصیت‌ها</h2>
   <p>در کنار معرفی شخصیت‌ها، سراغ ریشهٔ قصه‌ها، تفاوت نسخه‌های گوناگون و نکته‌های جالب دنیای انیمیشن هم می‌رویم. مقاله‌ها برای سرگرمی و آشنایی بیشتر نوشته می‌شوند و قرار نیست جای منبع رسمی آثار را بگیرند.</p>
 </section>
+
+<script id="magazine-search-data" type="application/json">{{ site.articles | where_exp: "article", "article.published != false" | jsonify }}</script>
+<script src="{{ '/assets/js/magazine.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>
