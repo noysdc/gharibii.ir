@@ -1,0 +1,65 @@
+---
+layout: default
+---
+<article class="magazine-shell magazine-article">
+  <nav class="magazine-breadcrumb" aria-label="مسیر صفحه">
+    <a href="{{ '/' | relative_url }}">خانه</a><span aria-hidden="true">/</span>
+    <a href="{{ '/magazine/' | relative_url }}">مجلهٔ فروشگاه غریبی کیش</a><span aria-hidden="true">/</span>
+    <span>{{ page.title | escape }}</span>
+  </nav>
+
+  <header class="magazine-article-header">
+    <span class="magazine-eyebrow">{{ page.category | default: "دنیای شخصیت‌ها" }}</span>
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p class="magazine-article-lead">{{ page.description }}</p>{% endif %}
+    <div class="magazine-article-meta">
+      {% if page.date %}<time datetime="{{ page.date | date_to_xmlschema }}">تاریخ انتشار: {{ page.date | date: "%Y/%m/%d" }}</time>{% endif %}
+      <span>مجلهٔ فروشگاه غریبی کیش</span>
+    </div>
+  </header>
+
+  {% if page.cover %}
+  <figure class="magazine-article-cover">
+    <img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" fetchpriority="high">
+    {% if page.cover_caption %}<figcaption>{{ page.cover_caption }}</figcaption>{% endif %}
+  </figure>
+  {% endif %}
+
+  <div class="magazine-article-body">
+    {{ content }}
+  </div>
+
+  {% if page.sources %}
+  <section class="magazine-sources">
+    <h2>برای مطالعهٔ بیشتر</h2>
+    <ul>
+      {% for source in page.sources %}
+      <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer class="magazine-article-footer">
+    <a href="{{ '/magazine/' | relative_url }}">بازگشت به مجلهٔ فروشگاه غریبی کیش</a>
+    <a href="{{ '/' | relative_url }}">بازگشت به فروشگاه</a>
+  </footer>
+</article>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ page.title | jsonify }},
+  "description": {{ page.description | default: page.excerpt | strip_html | strip | jsonify }},
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+  "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+  "inLanguage": "fa-IR",
+  "mainEntityOfPage": {{ page.url | absolute_url | jsonify }},
+  "author": {"@type": "Organization", "name": "مجلهٔ فروشگاه غریبی کیش"},
+  "publisher": {"@type": "Organization", "name": "فروشگاه غریبی کیش"}
+  {% if page.cover %},
+  "image": {{ page.cover | absolute_url | jsonify }}
+  {% endif %}
+}
+</script>

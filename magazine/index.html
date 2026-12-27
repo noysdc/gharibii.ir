@@ -1,0 +1,73 @@
+---
+layout: default
+title: "مجلهٔ فروشگاه غریبی کیش؛ قصه‌ها و دنیای شخصیت‌های کارتونی"
+description: "در مجلهٔ فروشگاه غریبی کیش با قصهٔ شخصیت‌های کارتونی، شاهزاده‌ها، قهرمانان، انیمیشن‌ها و دانستنی‌های سرگرم‌کننده برای خانواده‌ها آشنا شوید."
+permalink: /magazine/
+magazine: true
+---
+<section class="magazine-hero">
+  <div class="magazine-shell">
+    <span class="magazine-eyebrow">قصه‌ها، شخصیت‌ها و دنیای خیال</span>
+    <h1>مجلهٔ فروشگاه غریبی کیش</h1>
+    <p>از قصه‌های قدیمی شاهزاده‌ها تا شخصیت‌های محبوب انیمیشن؛ اینجا قرار است دربارهٔ دنیایی بخوانیم که بچه‌ها دوستش دارند و بزرگ‌ترها هم از کشف داستان‌هایش لذت می‌برند.</p>
+    <a class="magazine-hero-link" href="#magazine-articles">خواندن تازه‌ترین مطالب <span aria-hidden="true">←</span></a>
+  </div>
+</section>
+
+<section class="magazine-shell magazine-content" id="magazine-articles">
+  <div class="magazine-section-heading">
+    <div>
+      <span class="magazine-eyebrow">برای کنجکاوها</span>
+      <h2>تازه‌ترین مقاله‌ها</h2>
+    </div>
+    <p>داستان‌ها و دانستنی‌هایی دربارهٔ شخصیت‌های محبوب کودکان</p>
+  </div>
+
+  <div class="magazine-search-wrap">
+    <label for="magazine-search">جست‌وجو در مجله</label>
+    <div class="magazine-search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="magazine-search" type="search" placeholder="مثلاً سیندرلا، سوفیا، السا..." autocomplete="off" aria-controls="magazine-search-results">
+      <button type="button" id="magazine-search-clear" aria-label="پاک کردن جست‌وجو" hidden>×</button>
+    </div>
+    <p class="magazine-search-hint">عنوان مقاله، شخصیت یا موضوع موردنظرت را بنویس.</p>
+    <div id="magazine-search-results" class="magazine-search-results" aria-live="polite" hidden></div>
+  </div>
+
+  {% assign magazine_articles = site.articles | where_exp: "article", "article.published != false" | sort: "date" | reverse %}
+  {% if magazine_articles.size > 0 %}
+  <div class="magazine-grid">
+    {% for article in magazine_articles %}
+    <article class="magazine-card">
+      {% if article.cover %}
+      <a class="magazine-card-image" href="{{ article.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ article.cover | relative_url }}" alt="" loading="lazy" decoding="async">
+      </a>
+      {% else %}
+      <div class="magazine-card-art" aria-hidden="true"><span>✦</span><small>{{ article.category | default: "دنیای شخصیت‌ها" }}</small></div>
+      {% endif %}
+      <div class="magazine-card-body">
+        <div class="magazine-card-meta">
+          <span>{{ article.category | default: "مجلهٔ غریبی" }}</span>
+          {% if article.date %}<time datetime="{{ article.date | date_to_xmlschema }}">{{ article.date | date: "%Y/%m/%d" }}</time>{% endif %}
+        </div>
+        <h3><a href="{{ article.url | relative_url }}">{{ article.title }}</a></h3>
+        <p>{{ article.excerpt | default: article.description | strip_html | strip | truncate: 145 }}</p>
+        <a class="magazine-read-more" href="{{ article.url | relative_url }}">ادامهٔ مطلب <span aria-hidden="true">←</span></a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="magazine-empty">به‌زودی مقاله‌های تازه‌ای در این بخش منتشر می‌شود.</p>
+  {% endif %}
+</section>
+<section class="magazine-shell magazine-note">
+  <h2>مجله‌ای برای کشف دنیای شخصیت‌ها</h2>
+  <p>در کنار معرفی شخصیت‌ها، سراغ ریشهٔ قصه‌ها، تفاوت نسخه‌های گوناگون و نکته‌های جالب دنیای انیمیشن هم می‌رویم. مقاله‌ها برای سرگرمی و آشنایی بیشتر نوشته می‌شوند و قرار نیست جای منبع رسمی آثار را بگیرند.</p>
+</section>
+
+{% assign searchable_articles = site.articles | where_exp: "article", "article.published != false" | sort: "date" | reverse %}
+{% capture magazine_search_json %}[{% for article in searchable_articles %}{"title":{{ article.title | jsonify }},"url":{{ article.url | relative_url | jsonify }},"description":{{ article.description | default: article.excerpt | strip_html | strip | jsonify }},"category":{{ article.category | default: "مجلهٔ غریبی" | jsonify }},"tags":{{ article.tags | join: " " | jsonify }},"content":{{ article.content | strip_html | normalize_whitespace | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]{% endcapture %}
+<script id="magazine-search-data" type="application/json">{{ magazine_search_json | strip }}</script>
+<script src="{{ '/assets/js/magazine.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>

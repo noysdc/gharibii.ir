@@ -10,6 +10,10 @@
       <p class="footer-tagline">کامل‌ترین فروشگاه لباس‌های شخصیتی در ایران</p>
 
       <nav class="footer-links contact-grid" aria-label="لینک‌های مفید">
+        <a class="contact-btn" href="{{ '/magazine/' | relative_url }}"{% if page.magazine %} aria-current="page"{% endif %}>
+          <span class="contact-btn-icon">📚</span>
+          <span class="contact-btn-text">مجلهٔ فروشگاه غریبی کیش</span>
+        </a>
         <a class="contact-btn" href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>
           <span class="contact-btn-icon">🎀</span>
           <span class="contact-btn-text">درباره ما</span>
