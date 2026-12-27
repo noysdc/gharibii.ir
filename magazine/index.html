@@ -54,15 +54,12 @@ magazine: true
 
 
   <section class="magazine-categories" aria-label="دسته‌بندی مقاله‌های مجله">
-    <div class="magazine-category-heading"><div><span class="magazine-card-kicker">پنج بخش مجله</span><h2>از کجا شروع کنیم؟</h2></div><p>برای دیدن مقاله‌های هر موضوع، یکی از دسته‌ها را انتخاب کن.</p></div>
+    <div class="magazine-category-heading"><div><span class="magazine-card-kicker">دسته‌بندی مطالب</span><h2>موضوع موردنظرت را انتخاب کن</h2></div></div>
     <div class="magazine-filter-list">
       <button type="button" class="magazine-filter is-active" data-magazine-filter="all" aria-pressed="true">همهٔ مقاله‌ها</button>
       {% for section in site.data.magazine.sections %}
-        <button type="button" class="magazine-filter" data-magazine-filter="{{ section.slug }}" aria-pressed="false">{{ section.title }}</button>
+        <button type="button" class="magazine-filter" data-magazine-filter="{{ section.slug }}" aria-pressed="false">{{ section.short_title | default: section.title }}</button>
       {% endfor %}
-    </div>
-    <div class="magazine-category-descriptions">
-      {% for section in site.data.magazine.sections %}<p><strong>{{ section.title }}</strong> — {{ section.description }}</p>{% endfor %}
     </div>
   </section>
 
@@ -81,10 +78,10 @@ magazine: true
       {% assign article_cover_file = site.static_files | where: "path", article_cover_path | first %}
       {% assign article_folder = article.path | split: "/" | slice: 1, 1 | first %}
       {% assign article_section = site.data.magazine.sections | where: "slug", article_folder | first %}
-      {% if article_cover_file %}{% assign magazine_card_cover = article.cover %}{% else %}{% assign magazine_card_cover = "/assets/images/gallery/1.webp" %}{% endif %}
+
       <article class="magazine-card" data-section="{{ article_folder }}">
         <a class="magazine-card-image" href="{{ article.url | relative_url }}" tabindex="-1" aria-hidden="true">
-          <img src="{{ magazine_card_cover | relative_url }}" alt="" loading="lazy" decoding="async" width="1200" height="675">
+          {% if article_cover_file %}<img src="{{ article.cover | relative_url }}" alt="" loading="lazy" decoding="async" width="1200" height="675">{% else %}<div class="magazine-cover-placeholder" aria-hidden="true"><span>مجلهٔ غریبی کیش</span><strong>قصه‌ها و شخصیت‌های محبوب</strong><small>خواندنی برای دنیای کودک</small></div>{% endif %}
         </a>
         <div class="magazine-card-body">
           <div class="magazine-card-meta">

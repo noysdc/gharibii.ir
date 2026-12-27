@@ -5,7 +5,7 @@ layout: default
 {% assign magazine_cover_file = site.static_files | where: "path", magazine_cover_path | first %}
 {% assign magazine_folder = page.path | split: "/" | slice: 1, 1 | first %}
 {% assign magazine_section = site.data.magazine.sections | where: "slug", magazine_folder | first %}
-{% if magazine_cover_file %}{% assign magazine_display_cover = page.cover %}{% else %}{% assign magazine_display_cover = "/assets/images/gallery/1.webp" %}{% endif %}
+
 <article class="wrap magazine-article">
   <nav class="magazine-breadcrumb" aria-label="مسیر صفحه">
     <a href="{{ '/' | relative_url }}">خانه</a><span aria-hidden="true">/</span>
@@ -24,7 +24,7 @@ layout: default
   </header>
 
   <figure class="magazine-article-cover">
-    <img src="{{ magazine_display_cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" fetchpriority="high" width="1200" height="675">
+    {% if magazine_cover_file %}<img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" fetchpriority="high" width="1200" height="675">{% else %}<div class="magazine-cover-placeholder magazine-cover-placeholder-large" role="img" aria-label="کاور پیش‌فرض مجلهٔ غریبی کیش"><span>مجلهٔ غریبی کیش</span><strong>{{ page.title }}</strong><small>قصه‌ها و شخصیت‌های محبوب</small></div>{% endif %}
     {% if page.cover_caption and magazine_cover_file %}<figcaption>{{ page.cover_caption }}</figcaption>{% endif %}
   </figure>
 
@@ -65,7 +65,6 @@ layout: default
   "mainEntityOfPage": {{ page.url | absolute_url | jsonify }},
   "author": {"@type": "Organization", "name": "مجلهٔ فروشگاه غریبی کیش"},
   "publisher": {"@type": "Organization", "name": "فروشگاه غریبی کیش"}
-  ,
-  "image": {{ magazine_display_cover | absolute_url | jsonify }}
+  
 }
 </script>
