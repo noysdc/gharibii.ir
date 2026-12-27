@@ -1,73 +1,104 @@
 ---
 layout: default
-title: "مجلهٔ فروشگاه غریبی کیش؛ قصه‌ها و دنیای شخصیت‌های کارتونی"
-description: "در مجلهٔ فروشگاه غریبی کیش با قصهٔ شخصیت‌های کارتونی، شاهزاده‌ها، قهرمانان، انیمیشن‌ها و دانستنی‌های سرگرم‌کننده برای خانواده‌ها آشنا شوید."
+title: "مجلهٔ فروشگاه غریبی کیش | قصه‌ها و دنیای شخصیت‌های محبوب"
+description: "۴۵ مقالهٔ خواندنی دربارهٔ شخصیت‌های کارتونی، شاهزاده‌ها، قهرمانان، انیمیشن‌ها و راهنمای انتخاب و خرید لباس کودک در مجلهٔ فروشگاه غریبی کیش."
 permalink: /magazine/
 magazine: true
 ---
-<section class="magazine-hero">
-  <div class="magazine-shell">
-    <span class="magazine-eyebrow">قصه‌ها، شخصیت‌ها و دنیای خیال</span>
+{% assign magazine_articles = site.articles | where_exp: "article", "article.published != false" | sort: "date" | reverse %}
+<section class="wrap magazine-page">
+  <header class="magazine-hero-card">
+    <span class="magazine-eyebrow">قصه‌ها، شخصیت‌ها و دانستنی‌های کودکانه</span>
     <h1>مجلهٔ فروشگاه غریبی کیش</h1>
-    <p>از قصه‌های قدیمی شاهزاده‌ها تا شخصیت‌های محبوب انیمیشن؛ اینجا قرار است دربارهٔ دنیایی بخوانیم که بچه‌ها دوستش دارند و بزرگ‌ترها هم از کشف داستان‌هایش لذت می‌برند.</p>
-    <a class="magazine-hero-link" href="#magazine-articles">خواندن تازه‌ترین مطالب <span aria-hidden="true">←</span></a>
-  </div>
-</section>
-
-<section class="magazine-shell magazine-content" id="magazine-articles">
-  <div class="magazine-section-heading">
-    <div>
-      <span class="magazine-eyebrow">برای کنجکاوها</span>
-      <h2>تازه‌ترین مقاله‌ها</h2>
+    <p>از ریشهٔ قصه‌های کلاسیک تا جهان انیمیشن‌ها و ابرقهرمان‌ها؛ اینجا دربارهٔ شخصیت‌هایی می‌خوانیم که کودکان دوستشان دارند و در کنار آن، راهنماهای کاربردی انتخاب لباس و اکسسوری کودک را پیدا می‌کنید.</p>
+    <div class="magazine-hero-facts">
+      <span>📚 {{ magazine_articles.size }} مقاله</span>
+      <span>✨ معرفی شخصیت‌ها و قصه‌ها</span>
+      <span>🎀 راهنمای انتخاب و خرید</span>
     </div>
-    <p>داستان‌ها و دانستنی‌هایی دربارهٔ شخصیت‌های محبوب کودکان</p>
+  </header>
+
+  <div class="magazine-intro-grid">
+    <section class="magazine-info-card">
+      <span class="magazine-card-kicker">دربارهٔ مجله</span>
+      <h2>فراتر از یک معرفی کوتاه</h2>
+      <p>هر مقاله با معرفی شخصیت و ریشهٔ شکل‌گیری آن شروع می‌شود، تفاوت نسخه‌ها و اقتباس‌ها را توضیح می‌دهد و به ویژگی‌ها و پیام‌های داستان می‌پردازد. برای شخصیت‌هایی که محصول مرتبط دارند، لینک مستقیم همان محصول هم در متن قرار گرفته است.</p>
+    </section>
+    <section class="magazine-info-card magazine-info-card-soft">
+      <span class="magazine-card-kicker">موضوع‌های مجله</span>
+      <h2>چه چیزهایی اینجا می‌خوانید؟</h2>
+      <div class="magazine-topic-list">
+        <span>قصه‌های کلاسیک و پرنسس‌ها</span>
+        <span>قهرمانان و شخصیت‌های کارتونی</span>
+        <span>انیمیشن، بازی و موسیقی</span>
+        <span>راهنمای خرید و نگهداری لباس کودک</span>
+      </div>
+    </section>
   </div>
 
-  <div class="magazine-search-wrap">
-    <label for="magazine-search">جست‌وجو در مجله</label>
+  <section class="magazine-search-wrap" aria-label="جست‌وجو در مقاله‌ها">
+    <div class="magazine-search-heading">
+      <div>
+        <span class="magazine-card-kicker">پیدا کردن مطلب</span>
+        <h2>جست‌وجو در مجله</h2>
+      </div>
+      <p>نام شخصیت، انیمیشن یا موضوع موردنظرت را بنویس.</p>
+    </div>
     <div class="magazine-search-box">
       <span aria-hidden="true">⌕</span>
-      <input id="magazine-search" type="search" placeholder="مثلاً سیندرلا، سوفیا، السا..." autocomplete="off" aria-controls="magazine-search-results">
+      <input id="magazine-search" type="search" placeholder="مثلاً سیندرلا، بتمن، لباس کودک..." autocomplete="off" aria-label="جست‌وجو در مجله" aria-controls="magazine-search-results">
       <button type="button" id="magazine-search-clear" aria-label="پاک کردن جست‌وجو" hidden>×</button>
     </div>
-    <p class="magazine-search-hint">عنوان مقاله، شخصیت یا موضوع موردنظرت را بنویس.</p>
     <div id="magazine-search-results" class="magazine-search-results" aria-live="polite" hidden></div>
+  </section>
+
+  <div class="magazine-section-heading" id="magazine-articles">
+    <div>
+      <span class="magazine-card-kicker">کتابخانهٔ مجله</span>
+      <h2>همهٔ مقاله‌ها</h2>
+    </div>
+    <p>تازه‌ترین مطالب در ابتدای فهرست قرار گرفته‌اند.</p>
   </div>
 
-  {% assign magazine_articles = site.articles | where_exp: "article", "article.published != false" | sort: "date" | reverse %}
   {% if magazine_articles.size > 0 %}
   <div class="magazine-grid">
     {% for article in magazine_articles %}
-    <article class="magazine-card">
-      {% if article.cover %}
-      <a class="magazine-card-image" href="{{ article.url | relative_url }}" tabindex="-1" aria-hidden="true">
-        <img src="{{ article.cover | relative_url }}" alt="" loading="lazy" decoding="async">
-      </a>
-      {% else %}
-      <div class="magazine-card-art" aria-hidden="true"><span>✦</span><small>{{ article.category | default: "دنیای شخصیت‌ها" }}</small></div>
-      {% endif %}
-      <div class="magazine-card-body">
-        <div class="magazine-card-meta">
-          <span>{{ article.category | default: "مجلهٔ غریبی" }}</span>
-          {% if article.date %}<time datetime="{{ article.date | date_to_xmlschema }}">{{ article.date | date: "%Y/%m/%d" }}</time>{% endif %}
+      {% assign article_cover_path = article.cover | remove_first: "/" %}
+      {% assign article_cover_file = site.static_files | where: "path", article_cover_path | first %}
+      <article class="magazine-card">
+        {% if article_cover_file %}
+          <a class="magazine-card-image" href="{{ article.url | relative_url }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ article.cover | relative_url }}" alt="" loading="lazy" decoding="async" width="1200" height="675">
+          </a>
+        {% else %}
+          <div class="magazine-card-art" aria-hidden="true">
+            <span class="magazine-card-art-mark">✦</span>
+            <small>جای تصویر کاور</small>
+            <code>{{ article.slug }}-cover.webp</code>
+          </div>
+        {% endif %}
+        <div class="magazine-card-body">
+          <div class="magazine-card-meta">
+            <span>{{ article.category | default: "مجلهٔ فروشگاه غریبی کیش" }}</span>
+            {% if article.date %}<time datetime="{{ article.date | date_to_xmlschema }}">{{ article.date | date: "%Y/%m/%d" }}</time>{% endif %}
+          </div>
+          <h3><a href="{{ article.url | relative_url }}">{{ article.title }}</a></h3>
+          <p>{{ article.description | default: article.excerpt | strip_html | strip | truncate: 150 }}</p>
+          <a class="magazine-read-more" href="{{ article.url | relative_url }}">خواندن مقاله <span aria-hidden="true">←</span></a>
         </div>
-        <h3><a href="{{ article.url | relative_url }}">{{ article.title }}</a></h3>
-        <p>{{ article.excerpt | default: article.description | strip_html | strip | truncate: 145 }}</p>
-        <a class="magazine-read-more" href="{{ article.url | relative_url }}">ادامهٔ مطلب <span aria-hidden="true">←</span></a>
-      </div>
-    </article>
+      </article>
     {% endfor %}
   </div>
   {% else %}
-  <p class="magazine-empty">به‌زودی مقاله‌های تازه‌ای در این بخش منتشر می‌شود.</p>
+    <p class="magazine-empty">به‌زودی مقاله‌های تازه‌ای در این بخش منتشر می‌شود.</p>
   {% endif %}
-</section>
-<section class="magazine-shell magazine-note">
-  <h2>مجله‌ای برای کشف دنیای شخصیت‌ها</h2>
-  <p>در کنار معرفی شخصیت‌ها، سراغ ریشهٔ قصه‌ها، تفاوت نسخه‌های گوناگون و نکته‌های جالب دنیای انیمیشن هم می‌رویم. مقاله‌ها برای سرگرمی و آشنایی بیشتر نوشته می‌شوند و قرار نیست جای منبع رسمی آثار را بگیرند.</p>
+
+  <section class="magazine-bottom-note">
+    <h2>یک مجله برای خواندن، کشف کردن و انتخاب آگاهانه</h2>
+    <p>مطالب مجله با هدف آشنایی و سرگرمی نوشته شده‌اند. نام شخصیت‌ها و آثار متعلق به صاحبان حقوق آن‌هاست؛ لینک‌های خرید فقط به محصولات مرتبط موجود در فروشگاه غریبی کیش می‌روند.</p>
+  </section>
 </section>
 
-{% assign searchable_articles = site.articles | where_exp: "article", "article.published != false" | sort: "date" | reverse %}
-{% capture magazine_search_json %}[{% for article in searchable_articles %}{"title":{{ article.title | jsonify }},"url":{{ article.url | relative_url | jsonify }},"description":{{ article.description | default: article.excerpt | strip_html | strip | jsonify }},"category":{{ article.category | default: "مجلهٔ غریبی" | jsonify }},"tags":{{ article.tags | join: " " | jsonify }},"content":{{ article.content | strip_html | normalize_whitespace | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]{% endcapture %}
+{% capture magazine_search_json %}[{% for article in magazine_articles %}{"title":{{ article.title | jsonify }},"url":{{ article.url | relative_url | jsonify }},"description":{{ article.description | default: article.excerpt | strip_html | strip | jsonify }},"category":{{ article.category | default: "مجلهٔ فروشگاه غریبی کیش" | jsonify }},"tags":{{ article.tags | join: " " | jsonify }},"content":{{ article.content | strip_html | normalize_whitespace | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]{% endcapture %}
 <script id="magazine-search-data" type="application/json">{{ magazine_search_json | strip }}</script>
 <script src="{{ '/assets/js/magazine.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>
