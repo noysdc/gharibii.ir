@@ -64,3 +64,28 @@
 [data-theme="dark"] .magazine-card-body>p,[data-theme="dark"] .magazine-note p{color:#c3ceca}
 [data-theme="dark"] .magazine-card-art{background:radial-gradient(circle at 50% 40%,#37443e,#283735)}
 [data-theme="dark"] .magazine-note,[data-theme="dark"] .magazine-sources{background:#263333;border-color:rgba(255,255,255,.08)}
+
+/* جست‌وجوی مجله */
+.magazine-search-wrap{max-width:760px;margin:0 auto 30px;padding:18px;border:1px solid rgba(95,122,117,.18);border-radius:18px;background:var(--card-bg,#fff);box-shadow:0 6px 22px rgba(29,61,57,.05)}
+.magazine-search-wrap>label{display:block;margin-bottom:9px;color:var(--text,#273b3c);font-weight:800}
+.magazine-search-box{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid rgba(95,122,117,.27);border-radius:13px;background:var(--input-bg,#f8faf8)}
+.magazine-search-box>span{font-size:1.6rem;color:#21817c}
+.magazine-search-box input{width:100%;min-width:0;height:48px;border:0;outline:0;background:transparent;color:var(--text,#273b3c);font:inherit}
+.magazine-search-box button{border:0;background:transparent;color:var(--muted,#687575);font-size:1.4rem;cursor:pointer}
+.magazine-search-hint{margin:7px 2px 0;color:var(--muted,#7b8581);font-size:.78rem}
+.magazine-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.magazine-search-result{min-width:0;padding:13px;border:1px solid rgba(95,122,117,.15);border-radius:13px;background:rgba(120,150,140,.045)}
+.magazine-search-result-category{display:block;color:#a17c43;font-size:.73rem;font-weight:800}
+.magazine-search-result-title{display:block;margin:4px 0;color:var(--text,#263b3b);font-weight:800;text-decoration:none;line-height:1.8}
+.magazine-search-result p{margin:0;color:var(--muted,#687575);font-size:.8rem;line-height:1.8}
+.magazine-search-count,.magazine-search-empty{grid-column:1/-1;margin:0;color:var(--muted,#687575);font-size:.86rem}
+.magazine-article-body img{display:block;max-width:100%;height:auto;margin:22px auto;border-radius:16px;box-shadow:0 8px 26px rgba(20,40,35,.1)}
+.magazine-article-body figure{margin:25px 0;text-align:center}
+.magazine-article-body figure img{margin:0 auto}
+.magazine-article-body figcaption{margin-top:8px;color:var(--muted,#7a8580);font-size:.82rem}
+[data-theme="dark"] .magazine-search-wrap{background:#263333;border-color:rgba(255,255,255,.09)}
+[data-theme="dark"] .magazine-search-wrap>label,[data-theme="dark"] .magazine-search-result-title{color:#edf3ee}
+[data-theme="dark"] .magazine-search-box{background:#1d2929;border-color:rgba(255,255,255,.13)}
+[data-theme="dark"] .magazine-search-box input{color:#edf3ee}
+[data-theme="dark"] .magazine-search-result{background:#202d2c;border-color:rgba(255,255,255,.09)}
+@media(max-width:600px){.magazine-search-results{grid-template-columns:1fr}.magazine-search-wrap{padding:14px}}
