@@ -1,7 +1,9 @@
 ---
 layout: default
 ---
-<article class="magazine-shell magazine-article">
+{% assign magazine_cover_path = page.cover | remove_first: "/" %}
+{% assign magazine_cover_file = site.static_files | where: "path", magazine_cover_path | first %}
+<article class="wrap magazine-article">
   <nav class="magazine-breadcrumb" aria-label="مسیر صفحه">
     <a href="{{ '/' | relative_url }}">خانه</a><span aria-hidden="true">/</span>
     <a href="{{ '/magazine/' | relative_url }}">مجلهٔ فروشگاه غریبی کیش</a><span aria-hidden="true">/</span>
@@ -18,11 +20,17 @@ layout: default
     </div>
   </header>
 
-  {% if page.cover %}
+  {% if magazine_cover_file %}
   <figure class="magazine-article-cover">
-    <img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" fetchpriority="high">
+    <img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" fetchpriority="high" width="1200" height="675">
     {% if page.cover_caption %}<figcaption>{{ page.cover_caption }}</figcaption>{% endif %}
   </figure>
+  {% elsif page.cover %}
+  <div class="magazine-cover-placeholder" role="img" aria-label="جای تصویر کاور مقاله">
+    <strong>تصویر کاور این مقاله هنوز اضافه نشده است</strong>
+    <span>فایل را با همین نام در پوشهٔ کاورها قرار بده:</span>
+    <code>{{ page.cover | split: "/" | last }}</code>
+  </div>
   {% endif %}
 
   <div class="magazine-article-body">
@@ -58,7 +66,7 @@ layout: default
   "mainEntityOfPage": {{ page.url | absolute_url | jsonify }},
   "author": {"@type": "Organization", "name": "مجلهٔ فروشگاه غریبی کیش"},
   "publisher": {"@type": "Organization", "name": "فروشگاه غریبی کیش"}
-  {% if page.cover %},
+  {% if magazine_cover_file %},
   "image": {{ page.cover | absolute_url | jsonify }}
   {% endif %}
 }
