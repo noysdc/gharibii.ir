@@ -218,7 +218,13 @@ redirect_from:
 <section class="wrap">
   <div class="contact-panel">
     <h2>با ما در ارتباط باشید</h2>
-    {%- if site.address -%}<p class="muted">{{ site.address }}</p>{%- endif -%}
+    {%- if site.address -%}
+    <p class="muted contact-panel-address">
+      <span class="contact-panel-pin" aria-hidden="true">📍</span>
+      <span>{{ site.address }}</span>
+      <span class="contact-panel-palm" aria-hidden="true">🌴</span>
+    </p>
+    {%- endif -%}
     <div class="wa-sellers">
       {%- if site.whatsapp_sellers -%}
         {%- for s in site.whatsapp_sellers -%}
