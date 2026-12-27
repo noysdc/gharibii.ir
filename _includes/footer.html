@@ -47,8 +47,9 @@
 
         {% if site.address %}
         <a class="contact-btn contact-btn-address" href="{{ site.map_url | default: '#footer-map' }}" target="_blank" rel="noopener">
-          <span class="contact-btn-icon" aria-hidden="true">🌴</span>
+          <span class="contact-btn-icon" aria-hidden="true">📍</span>
           <span class="contact-btn-text">{{ site.address }}</span>
+          <span class="contact-btn-icon contact-btn-palm" aria-hidden="true">🌴</span>
         </a>
         {% endif %}
 
@@ -65,6 +66,7 @@
         <div class="map-bar">
           <span class="map-pin" aria-hidden="true">📍</span>
           <span class="map-text"><strong>{{ site.map_name | default: site.title }}</strong><small>{{ site.address }}</small></span>
+          <span class="map-palm" aria-hidden="true">🌴</span>
           <span class="map-actions">
             <a class="map-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ site.map_lat }},{{ site.map_lng }}" target="_blank" rel="noopener">مسیریابی</a>
             <a class="map-btn alt" href="{{ site.map_url }}" target="_blank" rel="noopener">گوگل‌مپ</a>
