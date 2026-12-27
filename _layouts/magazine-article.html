@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{% assign magazine_cover_path = page.cover | remove_first: "/" %}
+{% assign magazine_cover_path = page.cover %}
 {% assign magazine_cover_file = site.static_files | where: "path", magazine_cover_path | first %}
 <article class="wrap magazine-article">
   <nav class="magazine-breadcrumb" aria-label="مسیر صفحه">
