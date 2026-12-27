@@ -71,14 +71,25 @@
     {%- endif -%}
   {%- endif -%}
   {%- if pv_desc == '' -%}{%- assign pv_desc = site.description -%}{%- endif -%}
-  {%- assign pv_img = page.images[0] -%}
-  {%- if pv_img -%}
-    {%- capture pv_img_rel -%}{% include img.html src=pv_img %}{%- endcapture -%}
-    {%- assign pv_img_url = pv_img_rel | strip | prepend: site.url -%}
-    {%- assign pv_img_w = 900 -%}{%- assign pv_img_h = 1200 -%}
+  {%- if page.layout == 'magazine-article' -%}
+    {%- assign pv_cover_path = page.cover -%}
+    {%- assign pv_cover_file = site.static_files | where: "path", pv_cover_path | first -%}
+    {%- if pv_cover_file -%}
+      {%- assign pv_img_url = pv_cover_path | absolute_url -%}
+    {%- else -%}
+      {%- assign pv_img_url = '/assets/images/magazine/covers/default-cover-1200-q18.webp' | absolute_url -%}
+    {%- endif -%}
+    {%- assign pv_img_w = 1200 -%}{%- assign pv_img_h = 675 -%}
   {%- else -%}
-    {%- assign pv_img_url = '/assets/images/og-card.jpg' | absolute_url -%}
-    {%- assign pv_img_w = 1200 -%}{%- assign pv_img_h = 630 -%}
+    {%- assign pv_img = page.images[0] -%}
+    {%- if pv_img -%}
+      {%- capture pv_img_rel -%}{% include img.html src=pv_img %}{%- endcapture -%}
+      {%- assign pv_img_url = pv_img_rel | strip | prepend: site.url -%}
+      {%- assign pv_img_w = 900 -%}{%- assign pv_img_h = 1200 -%}
+    {%- else -%}
+      {%- assign pv_img_url = '/assets/images/og-card.jpg' | absolute_url -%}
+      {%- assign pv_img_w = 1200 -%}{%- assign pv_img_h = 630 -%}
+    {%- endif -%}
   {%- endif -%}
   <title>{{ pv_title | escape }}</title>
   <meta name="description" content="{{ pv_desc | strip | escape }}">
