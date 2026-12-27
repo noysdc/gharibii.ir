@@ -1406,3 +1406,10 @@ html[data-theme="dark"] .out-of-stock-label{color:#ff8a7a !important}
 .site-footer .footer-links .contact-btn[aria-current="page"]{outline:2px solid rgba(10,102,112,.2);outline-offset:1px}
 @media(max-width:900px){.site-footer .footer-links.contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:44rem}}
 @media(max-width:520px){.site-footer .footer-links.contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.site-footer .footer-links .contact-btn{min-height:3.5rem;padding:.55rem .65rem;gap:.45rem;border-radius:.9rem}.site-footer .footer-links .contact-btn-icon{flex-basis:1.25rem;width:1.25rem;height:1.25rem;font-size:.95rem}.site-footer .footer-links .contact-btn-text{font-size:.72rem;line-height:1.65}}
+
+
+/* فوتر تماس: دو دکمهٔ ایمیل و نشانی در دو ستون متوازن؛ بدون جای خالی در دسکتاپ */
+.footer-links.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;width:min(100%,46rem);max-width:46rem;margin-inline:auto;justify-content:stretch}
+.footer-links.contact-grid .contact-btn{width:100%;min-width:0;min-height:3.25rem;justify-content:center;border-radius:1rem;padding:.65rem .9rem}
+.footer-links.contact-grid .contact-btn-text{overflow-wrap:anywhere;text-align:center;line-height:1.75}
+@media(max-width:520px){.footer-links.contact-grid{grid-template-columns:1fr}.footer-links.contact-grid .contact-btn{border-radius:1rem}}
