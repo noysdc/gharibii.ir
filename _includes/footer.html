@@ -47,7 +47,7 @@
 
         {% if site.address %}
         <a class="contact-btn contact-btn-address" href="{{ site.map_url | default: '#footer-map' }}" target="_blank" rel="noopener">
-          <span class="contact-btn-icon">📍</span>
+          <span class="contact-btn-icon" aria-hidden="true">🌴</span>
           <span class="contact-btn-text">{{ site.address }}</span>
         </a>
         {% endif %}

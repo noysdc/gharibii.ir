@@ -54,7 +54,7 @@ magazine: true
 
 
   <section class="magazine-categories" aria-label="دسته‌بندی مقاله‌های مجله">
-    <div class="magazine-category-heading"><div><span class="magazine-card-kicker">دسته‌بندی مطالب</span><h2>موضوع موردنظرت را انتخاب کن</h2></div></div>
+    <div class="magazine-category-heading"><h2>دسته‌بندی مقاله‌ها</h2></div>
     <div class="magazine-filter-list">
       <button type="button" class="magazine-filter is-active" data-magazine-filter="all" aria-pressed="true">همهٔ مقاله‌ها</button>
       {% for section in site.data.magazine.sections %}
@@ -81,7 +81,7 @@ magazine: true
 
       <article class="magazine-card" data-section="{{ article_folder }}">
         <a class="magazine-card-image" href="{{ article.url | relative_url }}" tabindex="-1" aria-hidden="true">
-          {% if article_cover_file %}<img src="{{ article.cover | relative_url }}" alt="" loading="lazy" decoding="async" width="1200" height="675">{% else %}<div class="magazine-cover-placeholder" aria-hidden="true"><span>مجلهٔ غریبی کیش</span><strong>قصه‌ها و شخصیت‌های محبوب</strong><small>خواندنی برای دنیای کودک</small></div>{% endif %}
+          {% if article_cover_file %}<img src="{{ article.cover | relative_url }}" alt="" loading="lazy" decoding="async" width="1200" height="675">{% else %}<img src="{{ '/assets/images/magazine/covers/default-cover-1200-q18.webp' | relative_url }}" alt="" loading="lazy" decoding="async" width="1200" height="675">{% endif %}
         </a>
         <div class="magazine-card-body">
           <div class="magazine-card-meta">
