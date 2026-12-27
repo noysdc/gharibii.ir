@@ -90,19 +90,28 @@ html[data-theme="dark"] .magazine-cover-placeholder{background:linear-gradient(1
 
 /* دسته‌بندی پنج‌گانه و فیلترهای مجله */
 .magazine-categories{margin:1rem 0 1.7rem;padding:1.15rem 1.2rem;border:1px solid var(--line);border-radius:1.2rem;background:var(--surface);box-shadow:0 7px 22px rgba(10,40,50,.045)}
-.magazine-category-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.magazine-category-heading{display:flex;align-items:center;justify-content:flex-start;gap:1rem;margin-bottom:.8rem}
 .magazine-category-heading h2{margin:.2rem 0 0;color:var(--ink);font-size:1.12rem}
 .magazine-category-heading p{margin:0;color:var(--muted);font-size:.8rem}
-.magazine-filter-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.magazine-filter-list{display:flex;flex-wrap:wrap;gap:.65rem}
 .magazine-filter{min-height:2.55rem;padding:.48rem .9rem;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.62);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
 .magazine-filter:hover{transform:translateY(-1px);border-color:var(--sea)}
 .magazine-filter.is-active{background:var(--sea);border-color:var(--sea);color:#fff;box-shadow:0 4px 12px rgba(10,102,112,.18)}
-.magazine-category-descriptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem 1.1rem;margin-top:.85rem}
-.magazine-category-descriptions p{margin:0;color:var(--muted);font-size:.75rem;line-height:1.8}
-.magazine-category-descriptions strong{color:var(--sea-deep)}
 .magazine-card[hidden]{display:none!important}
 html[data-theme="dark"] .magazine-categories{background:rgba(30,45,55,.58);border-color:rgba(150,180,200,.22)}
 html[data-theme="dark"] .magazine-filter{background:rgba(30,45,55,.7);border-color:rgba(150,180,200,.22);color:var(--ink)}
 html[data-theme="dark"] .magazine-filter.is-active{background:var(--sea);color:#fff}
-@media(max-width:850px){.magazine-category-descriptions{grid-template-columns:1fr}}
-@media(max-width:600px){.magazine-categories{padding:.9rem}.magazine-category-heading{align-items:flex-start;flex-direction:column;gap:.2rem}.magazine-filter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.magazine-filter{padding:.5rem .55rem;font-size:.72rem;white-space:normal;line-height:1.65}.magazine-filter:first-child{grid-column:1/-1}}
+@media(max-width:850px){.magazine-filter-list{gap:.55rem}}
+@media(max-width:600px){.magazine-categories{padding:.9rem}.magazine-category-heading{align-items:flex-start;flex-direction:column;gap:.2rem}.magazine-filter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.magazine-filter{min-height:2.7rem;padding:.55rem .65rem;font-size:.76rem;white-space:normal;line-height:1.55}.magazine-filter:first-child{grid-column:1/-1}}
+
+/* کاور جایگزین مجله؛ بدون وابستگی به تصویر نامرتبط یا مسیر شکسته */
+.magazine-cover-placeholder{width:100%;height:100%;min-height:190px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:1.2rem;text-align:center;direction:rtl;color:#fff;background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.2),transparent 30%),linear-gradient(135deg,#123b46 0%,#176a70 48%,#b77c50 100%);position:relative;overflow:hidden}
+.magazine-cover-placeholder:before,.magazine-cover-placeholder:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.2);border-radius:50%;width:70%;aspect-ratio:1;pointer-events:none}
+.magazine-cover-placeholder:before{inset:auto auto -48% -15%}
+.magazine-cover-placeholder:after{inset:-55% -20% auto auto}
+.magazine-cover-placeholder span,.magazine-cover-placeholder strong,.magazine-cover-placeholder small{position:relative;z-index:1}
+.magazine-cover-placeholder span{font-size:.78rem;letter-spacing:.02em;opacity:.88}
+.magazine-cover-placeholder strong{font-size:clamp(1rem,2vw,1.5rem);line-height:1.7;max-width:90%}
+.magazine-cover-placeholder small{font-size:.72rem;opacity:.82}
+.magazine-cover-placeholder-large{min-height:260px;aspect-ratio:16/9;border-radius:1rem}
+.magazine-cover-placeholder-large strong{font-size:clamp(1.3rem,3vw,2.1rem)}
