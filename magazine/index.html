@@ -63,7 +63,7 @@ magazine: true
   {% if magazine_articles.size > 0 %}
   <div class="magazine-grid">
     {% for article in magazine_articles %}
-      {% assign article_cover_path = article.cover | remove_first: "/" %}
+      {% assign article_cover_path = article.cover %}
       {% assign article_cover_file = site.static_files | where: "path", article_cover_path | first %}
       <article class="magazine-card">
         {% if article_cover_file %}
