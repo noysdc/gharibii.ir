@@ -38,15 +38,15 @@
 
       <h4 class="footer-contact-title">تماس با ما</h4>
 
-      <div class="contact-grid">
+      <div class="contact-grid footer-links">
 
-        <a class="contact-btn contact-wide" href="mailto:contact@gharibii.ir">
+        <a class="contact-btn" href="mailto:contact@gharibii.ir">
           <span class="contact-btn-icon">✉️</span>
           <span class="contact-btn-text" dir="ltr">contact@gharibii.ir</span>
         </a>
 
         {% if site.address %}
-        <a class="contact-btn contact-wide contact-btn-address" href="{{ site.map_url | default: '#footer-map' }}" target="_blank" rel="noopener">
+        <a class="contact-btn contact-btn-address" href="{{ site.map_url | default: '#footer-map' }}" target="_blank" rel="noopener">
           <span class="contact-btn-icon">📍</span>
           <span class="contact-btn-text">{{ site.address }}</span>
         </a>
