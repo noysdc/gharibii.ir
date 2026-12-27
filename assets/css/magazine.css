@@ -1,0 +1,66 @@
+/* مجلهٔ فروشگاه غریبی کیش — استایل مستقل؛ بدون تغییر در ظاهر صفحات فروشگاه */
+.magazine-shell{width:min(1120px,calc(100% - 32px));margin-inline:auto}
+.magazine-hero{position:relative;overflow:hidden;padding:clamp(54px,8vw,104px) 0 62px;background:radial-gradient(ellipse at 15% 15%,rgba(255,209,128,.25),transparent 42%),radial-gradient(ellipse at 85% 85%,rgba(91,180,185,.22),transparent 45%),linear-gradient(135deg,#fff8ee,#f6f0e9 52%,#edf7f5);border-bottom:1px solid rgba(126,103,75,.12);text-align:center}
+.magazine-hero:before,.magazine-hero:after{content:"✦";position:absolute;color:rgba(177,139,83,.25);font-size:clamp(50px,9vw,100px);pointer-events:none}
+.magazine-hero:before{inset:16px auto auto 8%}.magazine-hero:after{inset:auto 9% 12px auto}
+.magazine-hero .magazine-shell{max-width:800px}
+.magazine-eyebrow{display:inline-block;color:#96713e;font-size:.88rem;font-weight:800;letter-spacing:.01em}
+.magazine-hero h1{margin:12px 0 16px;color:#253b3c;font-size:clamp(1.8rem,4vw,3rem);line-height:1.55}
+.magazine-hero p{max-width:690px;margin:0 auto;color:#526263;font-size:1.04rem;line-height:2.1}
+.magazine-hero-link{display:inline-flex;align-items:center;gap:12px;margin-top:27px;padding:12px 22px;border-radius:999px;background:#1f7775;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 8px 24px rgba(31,119,117,.18)}
+.magazine-content{padding-block:52px 62px}
+.magazine-section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
+.magazine-section-heading h2{margin:5px 0 0;color:var(--text,#273b3c);font-size:1.55rem}
+.magazine-section-heading p{margin:0;color:var(--muted,#778181);font-size:.92rem}
+.magazine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.magazine-card{overflow:hidden;display:flex;flex-direction:column;min-width:0;border:1px solid rgba(95,122,117,.17);border-radius:20px;background:var(--card-bg,#fff);box-shadow:0 8px 28px rgba(29,61,57,.07);transition:transform .2s ease,box-shadow .2s ease}
+.magazine-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(29,61,57,.12)}
+.magazine-card-image{display:block;aspect-ratio:16/9;overflow:hidden;background:#f1eee8}
+.magazine-card-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.magazine-card:hover .magazine-card-image img{transform:scale(1.035)}
+.magazine-card-art{height:auto;min-height:145px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#fff5df,#e9f2ed);color:#947344}
+.magazine-card-art span{font-size:3rem}.magazine-card-art small{font-weight:800}
+.magazine-card-body{display:flex;flex:1;flex-direction:column;padding:19px}
+.magazine-card-meta{display:flex;justify-content:space-between;gap:10px;color:#8a795f;font-size:.78rem}
+.magazine-card h3{margin:12px 0 8px;font-size:1.08rem;line-height:1.8}
+.magazine-card h3 a{color:var(--text,#263b3b);text-decoration:none}
+.magazine-card-body>p{margin:0 0 18px;color:var(--muted,#687575);font-size:.9rem;line-height:2}
+.magazine-read-more{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(100,120,110,.14);color:#187875;text-decoration:none;font-weight:800;font-size:.88rem}
+.magazine-empty{padding:30px;text-align:center;border:1px dashed rgba(95,122,117,.35);border-radius:18px;color:var(--muted,#687575)}
+.magazine-note{margin-bottom:54px;padding:26px 30px;border:1px solid rgba(95,122,117,.16);border-radius:20px;background:linear-gradient(120deg,rgba(236,246,241,.8),rgba(255,249,238,.8))}
+.magazine-note h2{margin:0 0 8px;font-size:1.15rem;color:var(--text,#273b3c)}
+.magazine-note p{margin:0;color:var(--muted,#687575);line-height:2}
+.magazine-article{max-width:850px;padding-block:26px 70px}
+.magazine-breadcrumb{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:30px;color:var(--muted,#788181);font-size:.82rem}
+.magazine-breadcrumb a{color:#197b78;text-decoration:none}
+.magazine-article-header{text-align:center;padding:18px 0 28px}
+.magazine-article-header h1{margin:10px 0 12px;color:var(--text,#263b3b);font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.7}
+.magazine-article-lead{max-width:720px;margin:0 auto;color:var(--muted,#687575);font-size:1.04rem;line-height:2.1}
+.magazine-article-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 22px;margin-top:18px;color:var(--muted,#858b89);font-size:.8rem}
+.magazine-article-cover{margin:10px 0 34px}
+.magazine-article-cover img{display:block;width:100%;max-height:520px;object-fit:cover;border-radius:22px}
+.magazine-article-cover figcaption{margin-top:8px;text-align:center;color:var(--muted,#858b89);font-size:.8rem}
+.magazine-article-body{color:var(--text,#303f3f);font-size:1rem;line-height:2.35}
+.magazine-article-body h2{margin:2.2em 0 .65em;color:var(--text,#263b3b);font-size:1.35rem;line-height:1.8}
+.magazine-article-body h3{margin:1.8em 0 .5em;font-size:1.12rem}
+.magazine-article-body p{margin:0 0 1.35em}
+.magazine-article-body ul,.magazine-article-body ol{padding-inline-start:1.4em}
+.magazine-article-body blockquote{margin:1.5em 0;padding:12px 18px;border-inline-start:3px solid #c39b5d;background:rgba(202,177,130,.1);border-radius:10px}
+.magazine-sources{margin-top:34px;padding:20px 24px;border-radius:16px;background:rgba(120,150,140,.08)}
+.magazine-sources h2{margin:0 0 12px;font-size:1.05rem}
+.magazine-sources li{margin:8px 0}
+.magazine-sources a{color:#187875}
+.magazine-article-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:38px;padding-top:20px;border-top:1px solid rgba(100,120,110,.18)}
+.magazine-article-footer a{color:#187875;text-decoration:none;font-weight:800}
+@media(max-width:800px){.magazine-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.magazine-section-heading{align-items:start;flex-direction:column}.magazine-card-body{padding:15px}}
+@media(max-width:540px){.magazine-shell{width:min(100% - 24px,1120px)}.magazine-hero{padding-block:46px 48px}.magazine-grid{grid-template-columns:1fr}.magazine-card{border-radius:17px}.magazine-card-image{aspect-ratio:16/9}.magazine-article{padding-top:18px}.magazine-article-footer{flex-direction:column}.magazine-note{padding:20px}}
+@media(prefers-reduced-motion:reduce){.magazine-card,.magazine-card-image img{transition:none}}
+/* سازگاری با حالت شب سایت */
+[data-theme="dark"] .magazine-hero{background:radial-gradient(ellipse at 15% 15%,rgba(177,139,83,.15),transparent 42%),linear-gradient(135deg,#202b2b,#182323 60%,#1d3030);border-color:rgba(255,255,255,.08)}
+[data-theme="dark"] .magazine-hero h1,[data-theme="dark"] .magazine-section-heading h2,[data-theme="dark"] .magazine-article-header h1,[data-theme="dark"] .magazine-article-body h2,[data-theme="dark"] .magazine-note h2{color:#edf3ee}
+[data-theme="dark"] .magazine-hero p,[data-theme="dark"] .magazine-section-heading p,[data-theme="dark"] .magazine-article-lead,[data-theme="dark"] .magazine-article-body{color:#d0d9d4}
+[data-theme="dark"] .magazine-card{background:#263333;border-color:rgba(255,255,255,.09)}
+[data-theme="dark"] .magazine-card h3 a{color:#f0f3ef}
+[data-theme="dark"] .magazine-card-body>p,[data-theme="dark"] .magazine-note p{color:#c3ceca}
+[data-theme="dark"] .magazine-card-art{background:radial-gradient(circle at 50% 40%,#37443e,#283735)}
+[data-theme="dark"] .magazine-note,[data-theme="dark"] .magazine-sources{background:#263333;border-color:rgba(255,255,255,.08)}
