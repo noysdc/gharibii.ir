@@ -296,7 +296,7 @@ function invoiceSearchTokenText(rec) {
 async function searchInvoices(env, query) {
   const normalizedQuery = invoiceSearchNorm(query);
   const terms = normalizedQuery.split(' ').filter(Boolean);
-  if (!terms.length || normalizedQuery.replace(/\\s/g, '').length < 2) return { items: [] };
+  if (!terms.length || normalizedQuery.replace(/\s/g, '').length < 2) return { items: [] };
   const cut = Math.floor(Date.now() / 1000) - keepSec(env);
   const rows = (await listAll(env)).filter((r) => !r.m || !r.m.ts || r.m.ts > cut)
     .sort((a, b) => ((b.m && b.m.ts) || 0) - ((a.m && a.m.ts) || 0)).slice(0, 5000);
