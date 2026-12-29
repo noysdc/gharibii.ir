@@ -4,7 +4,9 @@ permalink: /admin-articles.json
 sitemap: false
 ---
 [
-{% assign admin_articles = site.collections.articles.docs | sort: "date" | reverse %}
+{% assign admin_collection = site.collections | where: "label", "articles" | first %}
+{% assign admin_article_docs = admin_collection.docs | default: empty %}
+{% assign admin_articles = admin_article_docs | sort: "date" | reverse %}
 {% for article in admin_articles %}
   {
     "path": {{ article.path | jsonify }},
