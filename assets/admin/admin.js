@@ -70,7 +70,7 @@ var list=invoices.filter(function(x){var m=x.meta||{},r=x.invoice||{},d=r.det||{
 if(!list.length){toast('فاکتوری برای خروجی گرفتن وجود ندارد.');return}
 var rows=[['کد فاکتور','شماره فاکتور','زمان صدور','نام مشتری','تلفن','آدرس','وضعیت','جمع کالاها','تخفیف','ارسال و گمرک','مبلغ نهایی','کد پیگیری','زمان پرداخت','علت ابطال','اقلام']];
 list.forEach(function(x){var v=x.invoice||{},det=v.det||{},td=v.adminDetails||{},m=x.meta||v.m||{},items=Array.isArray(td.items)&&td.items.length?td.items:(det.items||v.items||[]),itemText=items.map(function(it){var q=it.q||1,p=Number(it.p||0),line=Number(it.lineTotal||p*q);return (it.t||it.title||'کالا')+' × '+q+(it.o?' ('+it.o+')':'')+(p>0?' · '+p+' تومان · جمع '+line+' تومان':'')}).join(' | ');rows.push([x.code,m.no||'',m.ts?new Date(m.ts*1000).toISOString():'',m.cust||td.customer||det.cust||'',det.ph||td.phone||'',det.addr||td.address||'',invoiceStatus(x),td.subtotal||0,td.discount||0,td.shipping||0,m.total||td.total||0,v.paid&&v.paid.ref||m.rf||'',v.paid&&v.paid.at?new Date(v.paid.at*1000).toISOString():'',v.cancelled&&v.cancelled.reason||m.cr||'',itemText])});
-var csv='\\uFEFF'+rows.map(function(row){return row.map(function(v){var s=String(v==null?'':v);if(/^\\s*[=+\\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')}).join('\\r\\n');
+var csv='\uFEFF'+rows.map(function(row){return row.map(function(v){var s=String(v==null?'':v);if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
 download('gharibii-invoices-filtered.csv',csv,'text/csv;charset=utf-8');toast(fa(list.length)+' فاکتور خروجی گرفته شد.');
 }
 async function exportInvoices(fmt){
