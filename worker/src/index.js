@@ -229,7 +229,7 @@ function metaOf(m) {
     reversed: m.reversed ? 1 : 0, ra: num(m.ra), refundStatus: clip(m.refundStatus, 24), refundAmount: num(m.refundAmount), refundNote: clip(m.refundNote, 240), cr: clip(m.cr, 240), rr: clip(m.rr, 240) };     /* rv نسخه | pv پرداخت با درگاه | rf کد پیگیری | rp اعلام مشتری | ck بررسی‌شدهٔ فروشنده */
 }
 /* ماندگاری فاکتورها در KV (پیش‌فرض ۱۸۰ روز؛ با متغیر INVOICE_KEEP_DAYS قابل تغییر). متن فاکتورها در تلگرام پاک نمی‌شود. */
-const keepSec = (env) => Math.max(30, Number(env.INVOICE_KEEP_DAYS) || 365) * 86400;
+const keepSec = (env) => Math.max(365, Number(env.INVOICE_KEEP_DAYS) || 365) * 86400;
 /* ایندکس فاکتورهای اخیر (یک کلید): لیست مشترک فروشنده‌ها بدون عملیات list گران KV */
 const IDX = 'meta:idx';
 async function idxBuild(env) {
@@ -237,13 +237,13 @@ async function idxBuild(env) {
   (await listAll(env)).forEach((r) => { rows[r.code] = metaOf(r.m); });
   const keys = Object.keys(rows);
   if (keys.length > 1000) keys.sort((a, b) => (rows[b].ts || 0) - (rows[a].ts || 0)).slice(1000).forEach((k) => { delete rows[k]; });
-  const v = { rows: rows };
+  const v = { ver: 2, rows: rows };
   await env.INVOICES.put(IDX, JSON.stringify(v));
   return v;
 }
 async function idxRead(env) {
   const v = await env.INVOICES.get(IDX, { type: 'json' }).catch(() => null);
-  return v && v.rows ? v : idxBuild(env);
+  return v && v.rows && v.ver === 2 ? v : idxBuild(env);
 }
 async function idxSet(env, code, m) {
   const v = await idxRead(env);
