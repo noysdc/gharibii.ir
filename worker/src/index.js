@@ -24,7 +24,7 @@ function corsHeaders(req, env) {
   if (origin && allowedOrigins(env).indexOf(origin) >= 0) {
     h['Access-Control-Allow-Origin'] = origin;
     h['Access-Control-Allow-Methods'] = 'GET,POST,PUT,OPTIONS';
-    h['Access-Control-Allow-Headers'] = 'Content-Type,X-Seller-Key';
+    h['Access-Control-Allow-Headers'] = 'Content-Type,X-Seller-Key,X-Admin-Key';
     h['Access-Control-Max-Age'] = '86400';
   }
   return h;
@@ -863,11 +863,43 @@ async function channelStatus(env) {
   return { ver: VERSION, last: last, postedCount: posted.size, channelSet: !!env.CHANNEL_CHAT_ID, botSet: !!env.TELEGRAM_BOT_TOKEN };
 }
 
+function admEq(a,b){a=String(a||'');b=String(b||'');if(a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0;}
+function admOrigin(req){const o=req.headers.get('Origin')||'';return ['https://gharibii.ir','https://www.gharibii.ir','http://localhost:4000','http://127.0.0.1:4000'].includes(o)?o:'';}
+function admJson(req,data,status=200){const o=admOrigin(req),h={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Vary':'Origin'};if(o){h['Access-Control-Allow-Origin']=o;h['Access-Control-Allow-Methods']='GET,POST,OPTIONS';h['Access-Control-Allow-Headers']='Content-Type,X-Admin-Key';}return new Response(JSON.stringify(data),{status,headers:h});}
+function admAuth(req,env){return !!env.ADMIN_KEY&&admEq(req.headers.get('X-Admin-Key')||'',env.ADMIN_KEY);}
+function admDecode(s){const x=atob(String(s||'').replace(/\s/g,'')),a=new Uint8Array(x.length);for(let i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return new TextDecoder().decode(a);}
+function admEncode(s){const a=new TextEncoder().encode(s);let x='';for(let i=0;i<a.length;i+=0x8000)x+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(x);}
+async function admGh(env,path,method,body){if(!env.GITHUB_TOKEN)throw new Error('GITHUB_TOKEN تنظیم نشده');const base='https://api.github.com/repos/'+(env.GITHUB_OWNER||'noysdc')+'/'+(env.GITHUB_REPO||'gharibii.ir');const r=await fetch(base+path,{method:method||'GET',headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Gharibii-Admin'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('GitHub '+r.status+': '+(j.message||'خطا'));return j;}
+async function admRead(env,path){const j=await admGh(env,'/contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref=main');return {sha:j.sha,text:admDecode(j.content)};}
+async function admWrite(env,path,old,next,msg){return admGh(env,'/contents/'+path.split('/').map(encodeURIComponent).join('/'),'PUT',{message:msg,content:admEncode(next),sha:old.sha,branch:'main'});}
+function admSetFront(src,fields){const m=src.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!m)throw new Error('front matter محصول معتبر نیست');let lines=m[1].split(/\r?\n/);for(const k of Object.keys(fields)){let done=false;const out=[];for(const line of lines){if(line.startsWith(k+':')){if(!done){out.push(k+': '+fields[k]);done=true;}}else out.push(line);}if(!done)out.push(k+': '+fields[k]);lines=out;}return src.replace(m[0],'---\n'+lines.join('\n')+'\n---');}
+function admGroups(src){const lines=src.split(/\r?\n/),out=[];for(let i=0;i<lines.length;i++){const m=lines[i].match(/^  ([\w-]+):\s*/);if(!m)continue;const obj={key:m[1],label:m[1],price:0,out_of_stock:false};for(let j=i+1;j<lines.length&&!/^  [\w-]+:\s*/.test(lines[j]);j++){const z=lines[j].trim();if(z.startsWith('label:'))obj.label=z.slice(6).trim().replace(/^["']|["']$/g,'');if(z.startsWith('price:'))obj.price=Number(z.slice(6).trim())||0;if(z.startsWith('out_of_stock:'))obj.out_of_stock=z.slice(13).trim()==='true';}out.push(obj);}return out;}
+function admSetGroup(src,key,price){const a=src.split(/\r?\n/);let s=-1,e=a.length;for(let i=0;i<a.length;i++){const m=a[i].match(/^  ([\w-]+):\s*/);if(m){if(m[1]===key)s=i;else if(s>=0){e=i;break;}}}if(s<0)throw new Error('گروه پیدا نشد');let found=false;for(let i=s+1;i<e;i++){if(a[i].trim().startsWith('price:')){if(!found){a[i]='    price: '+price;found=true;}else{a.splice(i,1);i--;e--;}}}if(!found)a.splice(e,0,'    price: '+price);return a.join('\n');}
+function admDay(d){return d.toISOString().slice(0,10);}
+async function admInvoices(env,full){let cursor,keys=[];do{const r=await env.INVOICES.list({prefix:'inv:',limit:1000,cursor});keys=keys.concat(r.keys||[]);cursor=r.cursor;}while(cursor&&keys.length<(full?20000:1000));const a=keys.map(k=>({code:k.name.slice(4),meta:k.metadata||{}})).sort((x,y)=>(y.meta.ts||0)-(x.meta.ts||0));return full?a:a.slice(0,200);}
+function admYear(sec){return new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric'}).format(new Date(sec*1000));}
+async function adminRoute(req,env,url,path){
+ if(path==='/admin/track'&&req.method==='POST'){if(!admOrigin(req))return admJson(req,{ok:false},403);try{const b=await req.json(),p=String(b.path||''),sid=String(b.sid||'');if(!p.startsWith('/')||/^\/(admin|seller|invoice)(\/|$)/.test(p)||!/^[A-Za-z0-9_-]{12,80}$/.test(sid)||!env.INVOICES)return admJson(req,{ok:true});const day=admDay(new Date()),k='adm:analytics:'+day,seen='adm:seen:'+day+':'+sid,d=await env.INVOICES.get(k,{type:'json'}).catch(()=>null)||{day:day,views:0,unique:0,pages:{}};d.views++;d.pages=d.pages||{};d.pages[p.slice(0,180)]=(d.pages[p.slice(0,180)]||0)+1;if(!(await env.INVOICES.get(seen))){d.unique++;await env.INVOICES.put(seen,'1',{expirationTtl:172800});}await env.INVOICES.put(k,JSON.stringify(d),{expirationTtl:34560000});return admJson(req,{ok:true});}catch(e){return admJson(req,{ok:false},400);}}
+ if(!admAuth(req,env))return admJson(req,{error:'unauthorized'},401);
+ try{
+  if(path==='/admin/health'&&req.method==='GET')return admJson(req,{ok:true,kv:!!env.INVOICES,github:!!env.GITHUB_TOKEN});
+  if(path==='/admin/products'&&req.method==='GET'){const site=String(env.SITE_URL||'https://gharibii.ir').replace(/\/+$/,'');const r=await fetch(site+'/seller-data.json?t='+Date.now(),{headers:{'Cache-Control':'no-cache'}});if(!r.ok)throw new Error('دریافت محصولات ناموفق بود');const d=await r.json();return admJson(req,{products:d.products||[]});}
+  if(path==='/admin/groups'&&req.method==='GET'){const f=await admRead(env,'_data/price_groups.yml');return admJson(req,{groups:admGroups(f.text)});}
+  if(path==='/admin/products/update'&&req.method==='POST'){const b=await req.json(),file=String(b.file||''),group=String(b.group||'');if(!/^_products\/[a-z0-9-]+\/[a-z0-9-]+\.md$/.test(file)||!/^[\w-]{1,60}$/.test(group))return admJson(req,{error:'invalid_product'},400);const gf=await admRead(env,'_data/price_groups.yml');if(b.mode!=='out_of_stock'&&!admGroups(gf.text).some(x=>x.key===group&&!x.out_of_stock))return admJson(req,{error:'unknown_group'},400);const old=await admRead(env,file),f={out_of_stock:'false',price_formatted:'""'};if(b.mode==='group'){f.price='""';f.price_group='"'+group+'"';}else if(b.mode==='individual'){const n=Number(b.price);if(!Number.isSafeInteger(n)||n<1||n>100000000000)return admJson(req,{error:'bad_price'},400);f.price='"'+n+'"';f.price_group='"'+group+'"';}else if(b.mode==='contact'){f.price='"0"';f.price_group='"'+group+'"';}else if(b.mode==='out_of_stock'){f.price='""';f.price_group='"out_of_stock"';f.out_of_stock='true';}else return admJson(req,{error:'bad_mode'},400);const next=admSetFront(old.text,f);if(next===old.text)return admJson(req,{ok:true,unchanged:true});const r=await admWrite(env,file,old,next,'مدیریت قیمت محصول از پنل غریبی');return admJson(req,{ok:true,commit:r.commit&&r.commit.sha||'',file:file});}
+  if(path==='/admin/groups/update'&&req.method==='POST'){const b=await req.json(),k=String(b.key||''),n=Number(b.price);if(!/^[\w-]{1,60}$/.test(k)||!Number.isSafeInteger(n)||n<0||n>100000000000)return admJson(req,{error:'bad_price'},400);const old=await admRead(env,'_data/price_groups.yml'),next=admSetGroup(old.text,k,n),r=await admWrite(env,'_data/price_groups.yml',old,next,'به‌روزرسانی گروه قیمت از پنل غریبی');return admJson(req,{ok:true,commit:r.commit&&r.commit.sha||''});}
+  if(path==='/admin/invoices'&&req.method==='GET')return admJson(req,{items:await admInvoices(env,false)});
+  if(path==='/admin/invoices/export'&&req.method==='GET'){const y=String(url.searchParams.get('year')||'');if(!/^\d{4}$/.test(y))return admJson(req,{error:'bad_year'},400);let cursor,keys=[],count=0;do{const r=await env.INVOICES.list({prefix:'inv:',limit:1000,cursor});keys=keys.concat(r.keys||[]);cursor=r.cursor;count+=r.keys?r.keys.length:0;if(count>20000)return admJson(req,{error:'too_many_records'},413);}while(cursor);const items=[];for(let i=0;i<keys.length;i+=20){const batch=await Promise.all(keys.slice(i,i+20).map(async k=>{const r=await env.INVOICES.getWithMetadata(k.name,{type:'json'});if(!r||!r.value)return null;const m=r.metadata||r.value.m||{},ts=Number(m.ts||(r.value.m&&r.value.m.ts)||0);return ts&&admYear(ts)===y?{code:k.name.slice(4),meta:m,invoice:r.value}:null;}));items.push(...batch.filter(Boolean));}items.sort((a,b)=>(a.meta.ts||0)-(b.meta.ts||0));return admJson(req,{year:y,count:items.length,items});}
+  if(path==='/admin/analytics'&&req.method==='GET'){const days=Math.min(180,Math.max(7,Number(url.searchParams.get('days'))||30)),items=[];for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*86400000),k=admDay(d),v=await env.INVOICES.get('adm:analytics:'+k,{type:'json'}).catch(()=>null);items.push(v||{day:k,views:0,unique:0,pages:{}});}return admJson(req,{items});}
+  return admJson(req,{error:'not_found'},404);
+ }catch(e){return admJson(req,{error:'admin_error',detail:String(e&&e.message||e)},500);}
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     let path = url.pathname.replace(/^\/api(?=\/|$)/, '').replace(/\/+$/, '') || '/';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req, env) });
+    if (path.startsWith('/admin/')) return await adminRoute(req, env, url, path);
     try {
       if (path === '/ping' && req.method === 'GET') {
         if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
