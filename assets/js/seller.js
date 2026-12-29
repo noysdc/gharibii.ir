@@ -80,7 +80,7 @@
   }
   function save() { try { localStorage.setItem(DKEY, JSON.stringify(st)); } catch (e) {} }
   function readHist() { try { var h = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
-  function writeHist(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 60))); } catch (e) {} }
+  function writeHist(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 500))); } catch (e) {} }
   var HIDKEY = 'gharibii_seller_hidden_v1';     /* فاکتورهایی که فروشنده فقط از لیست همین دستگاه پنهان کرده */
   function readHidden() { try { var h = JSON.parse(localStorage.getItem(HIDKEY)); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function hideCode(c) { var h = readHidden(); if (h.indexOf(c) < 0) h.push(c); try { localStorage.setItem(HIDKEY, JSON.stringify(h.slice(-300))); } catch (e) {} }
@@ -486,7 +486,7 @@
   /* ---------- سابقه و بازکردن فاکتور قبلی ---------- */
   function renderHistory() {
     var h = historyQuery && historySearchRows ? historySearchRows : readHist(), host = $('history');
-    if (!h.length) { host.innerHTML = '<p class="muted empty">هنوز فاکتوری نساخته‌اید.</p>'; if ($('hist-count')) $('hist-count').textContent = G.nf(0); if ($('hist-dot')) $('hist-dot').hidden = true; return; }
+    if (!h.length) { host.innerHTML = '<p class="muted empty">' + (historyQuery ? 'موردی با این عبارت پیدا نشد.' : 'هنوز فاکتوری نساخته‌اید.') + '</p>'; if ($('hist-count')) $('hist-count').textContent = G.nf(0); if ($('hist-dot')) $('hist-dot').hidden = true; return; }
     var now = Math.floor(Date.now() / 1000);
     var todo = h.filter(function (x) { return !x.cancelled && !x.reversed && ((x.paid && x.pvia === 'zp' && !x.ok) || (!x.paid && x.rep && now < x.exp + 86400 * 3)); }).length;
     var banner = todo ? '<p class="h-todo">🔔 ' + G.nf(todo) + ' فاکتور منتظر بررسی شماست</p>' : '';
@@ -738,10 +738,10 @@
       if (historyQuery.trim().length < 2) { historySearchRows = []; renderHistory(); return; }
       historySearchTimer = setTimeout(function () {
         if (!G.apiOn()) {
-          var local = readHist(), qn = nz(historyQuery);
+          var local = readHist(), qn = nz(historyQuery).split(' ').filter(Boolean);
           historySearchRows = local.filter(function (x) {
-            var fields = [x.no,x.code,x.cust,x.phone,x.addr,x.searchText].join(' ');
-            return nz(fields).indexOf(qn) >= 0;
+            var fields = nz([x.no,x.code,x.cust,x.phone,x.addr,x.searchText].join(' '));
+            return qn.every(function (term) { return fields.indexOf(term) >= 0; });
           });
           renderHistory(); return;
         }
