@@ -287,20 +287,34 @@ function invoiceSearchNorm(value) {
     .replace(/[\u064b-\u065f\u0670]/g, '').replace(/[\u200c\u200d]/g, ' ')
     .replace(/[^\u0600-\u06FFa-z0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
 }
+function invoiceSearchTokenText(rec) {
+  try {
+    if (!rec || !rec.tok) return '';
+    return JSON.stringify(JSON.parse(b64uDecode(rec.tok)));
+  } catch (e) { return ''; }
+}
 async function searchInvoices(env, query) {
-  const terms = invoiceSearchNorm(query).split(' ').filter(Boolean);
-  if (!terms.length || terms.join('').length < 2) return { items: [] };
+  const normalizedQuery = invoiceSearchNorm(query);
+  const terms = normalizedQuery.split(' ').filter(Boolean);
+  if (!terms.length || normalizedQuery.replace(/\\s/g, '').length < 2) return { items: [] };
   const cut = Math.floor(Date.now() / 1000) - keepSec(env);
-  const rows = (await listAll(env)).filter((r) => !r.m.ts || r.m.ts > cut)
-    .sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0)).slice(0, 5000);
+  const rows = (await listAll(env)).filter((r) => !r.m || !r.m.ts || r.m.ts > cut)
+    .sort((a, b) => ((b.m && b.m.ts) || 0) - ((a.m && a.m.ts) || 0)).slice(0, 5000);
   const found = await mapLimit(rows, 12, async (row) => {
     const rec = await getRec(env, row.code);
     if (!rec) return null;
+    const meta = row.m || {};
     const det = rec.det || {};
     const itemText = (Array.isArray(det.items) ? det.items : []).map((it) => [it.t, it.o, it.q].join(' ')).join(' ');
-    const searchText = [row.code, row.m.no, row.m.cust, det.ph, det.addr, itemText, det.msg, rec.note].join(' ');
+    const paymentText = [rec.paid && rec.paid.ref, rec.rep && rec.rep.ref, rec.rep && rec.rep.note,
+      rec.cancelled && rec.cancelled.reason, rec.reversal && rec.reversal.reason].join(' ');
+    const tokenText = invoiceSearchTokenText(rec);
+    const searchText = [row.code, meta.no, meta.cust, det.cust, det.ph, det.addr, det.msg,
+      itemText, paymentText, rec.note, tokenText].join(' ');
     const normalized = invoiceSearchNorm(searchText);
-    return terms.every((term) => normalized.includes(term)) ? Object.assign({ code: row.code, det: det, searchText: searchText }, metaOf(row.m)) : null;
+    return terms.every((term) => normalized.includes(term))
+      ? Object.assign({ code: row.code, det: det, searchText: searchText }, metaOf(meta))
+      : null;
   });
   return { items: found.filter(Boolean).slice(0, 100) };
 }
