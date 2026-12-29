@@ -7,6 +7,7 @@
   var PAGE = (window.matchMedia && window.matchMedia('(max-width:767px)').matches) ? 20 : 40;   /* موبایل: لیست کوتاه‌تر، با «نمایش بیشتر» ادامه می‌یابد */
 
   var histOpen = false;
+  var historyQuery = '', historySearchRows = null, historySearchTimer = null, historySearchSeq = 0;
   var pickerSearchTimer = null;
   var feed = null, built = null, seq = 0, shown = PAGE, cat = '', query = '', busy = false, undoSnap = '', remote = Promise.resolve();
   var feedSyncing = null, lastFeedSyncAt = 0;
@@ -79,7 +80,7 @@
   }
   function save() { try { localStorage.setItem(DKEY, JSON.stringify(st)); } catch (e) {} }
   function readHist() { try { var h = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
-  function writeHist(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 60))); } catch (e) {} }
+  function writeHist(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 500))); } catch (e) {} }
   var HIDKEY = 'gharibii_seller_hidden_v1';     /* فاکتورهایی که فروشنده فقط از لیست همین دستگاه پنهان کرده */
   function readHidden() { try { var h = JSON.parse(localStorage.getItem(HIDKEY)); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function hideCode(c) { var h = readHidden(); if (h.indexOf(c) < 0) h.push(c); try { localStorage.setItem(HIDKEY, JSON.stringify(h.slice(-300))); } catch (e) {} }
@@ -484,8 +485,8 @@
 
   /* ---------- سابقه و بازکردن فاکتور قبلی ---------- */
   function renderHistory() {
-    var h = readHist(), host = $('history');
-    if (!h.length) { host.innerHTML = '<p class="muted empty">هنوز فاکتوری نساخته‌اید.</p>'; if ($('hist-count')) $('hist-count').textContent = G.nf(0); if ($('hist-dot')) $('hist-dot').hidden = true; return; }
+    var h = historyQuery && historySearchRows ? historySearchRows : readHist(), host = $('history');
+    if (!h.length) { host.innerHTML = '<p class="muted empty">' + (historyQuery ? 'موردی با این عبارت پیدا نشد.' : 'هنوز فاکتوری نساخته‌اید.') + '</p>'; if ($('hist-count')) $('hist-count').textContent = G.nf(0); if ($('hist-dot')) $('hist-dot').hidden = true; return; }
     var now = Math.floor(Date.now() / 1000);
     var todo = h.filter(function (x) { return !x.cancelled && !x.reversed && ((x.paid && x.pvia === 'zp' && !x.ok) || (!x.paid && x.rep && now < x.exp + 86400 * 3)); }).length;
     var banner = todo ? '<p class="h-todo">🔔 ' + G.nf(todo) + ' فاکتور منتظر بررسی شماست</p>' : '';
@@ -493,6 +494,7 @@
     var dot = $('hist-dot'); if (dot) dot.hidden = !todo;
     var HLIM = 3;
     var visible = h.map(function (x, i) { return { x: x, i: i }; }).filter(function (entry) {
+      if (historyQuery) return true;
       var x = entry.x, online = x.paid && x.pvia === 'zp';
       var attn = !x.cancelled && ((online && !x.ok) || (!x.paid && x.rep && now < x.exp));
       return histOpen || entry.i < HLIM || attn;
@@ -727,9 +729,42 @@
     run($('o-img'), function () { G.toast('در حال ساخت عکس…'); return G.saveImage(built, feed); });
     run($('o-pdf'), function () { G.toast('در حال ساخت PDF…'); return G.savePdf(built, feed); });
 
+    var hs = $('hist-search');
+    if (hs) hs.addEventListener('input', function (e) {
+      historyQuery = e.target.value;
+      clearTimeout(historySearchTimer);
+      var seqNo = ++historySearchSeq;
+      if (!historyQuery.trim()) { historySearchRows = null; renderHistory(); return; }
+      if (historyQuery.trim().length < 2) { historySearchRows = []; renderHistory(); return; }
+      historySearchTimer = setTimeout(function () {
+        if (!G.apiOn()) {
+          var local = readHist(), qn = nz(historyQuery).split(' ').filter(Boolean);
+          historySearchRows = local.filter(function (x) {
+            var fields = nz([x.no,x.code,x.cust,x.phone,x.addr,x.searchText].join(' '));
+            return qn.every(function (term) { return fields.indexOf(term) >= 0; });
+          });
+          renderHistory(); return;
+        }
+        G.apiSearchInvoices(historyQuery).then(function (r) {
+          if (seqNo !== historySearchSeq) return;
+          historySearchRows = ((r && r.items) || []).map(function (m) {
+            return { no:m.no || m.code, code:m.code, rev:m.rv || 1, ts:m.ts, exp:m.exp, cust:m.cust || '',
+              total:m.total || 0, paid:!!m.paid, pvia:m.pv?'zp':'', pref:m.rf || '', rep:m.rp || 0, ok:!!m.ck,
+              cancelled:!!m.cancelled, cancelAt:m.ca || 0, reversed:!!m.reversed, refundStatus:m.refundStatus || '',
+              refundAmount:m.refundAmount || 0, cancelReason:m.cr || '', det:m.det || {}, searchText:m.searchText || '' };
+          });
+          renderHistory();
+        }, function () {
+          if (seqNo !== historySearchSeq) return;
+          historySearchRows = [];
+          renderHistory();
+          G.toast('جست‌وجوی فاکتورها انجام نشد؛ اتصال یا رمز فروشنده را بررسی کنید.');
+        });
+      }, 350);
+    });
     $('history').addEventListener('click', function (e) {
       if (e.target.closest('[data-hmore]')) { histOpen = !histOpen; renderHistory(); return; }
-      var h = readHist();
+      var h = historyQuery && historySearchRows ? historySearchRows : readHist();
       var o = e.target.closest('[data-hopen]'), c = e.target.closest('[data-hcopy]'), d = e.target.closest('[data-hdel]'), pd = e.target.closest('[data-hpaid]');
       var ok = e.target.closest('[data-hok]'), cancel = e.target.closest('[data-hcancel]');
       var reasonEdit = e.target.closest('[data-hreason]'), reverse = e.target.closest('[data-hreverse]');

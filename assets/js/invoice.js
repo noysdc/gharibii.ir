@@ -235,6 +235,7 @@
     });
   }
   function apiList() { return apiCall('GET', '/api/invoices', null, true); }
+  function apiSearchInvoices(q) { return apiCall('GET', '/api/invoices/search?q=' + encodeURIComponent(String(q || '').trim()), null, true); }
   function apiCheck(code) { return apiCall('PUT', '/api/invoices/' + code + '/check', {}, true); }
   function apiPay(code) { return apiCall('POST', '/api/invoices/' + code + '/pay', {}); }
   function apiReport(code, ref) { return apiCall('POST', '/api/invoices/' + code + '/report', { ref: ref || '' }); }
@@ -894,7 +895,7 @@
     buildText: buildText, sheetHTML: sheetHTML, renderSheet: renderSheet, watchExpiry: watchExpiry,
     saveImage: saveImage, savePdf: savePdf, copyText: copyText, toast: toast, openWhatsApp: openWhatsApp,
     phoneToWa: phoneToWa, apiOn: apiOn, isCode: isCode, codeIn: codeIn, shortUrl: shortUrl, apiCreate: apiCreate, apiRevise: apiRevise,
-    apiSetPaid: apiSetPaid, apiCancel: apiCancel, apiReverse: apiReverse, apiGet: apiGet, apiReport: apiReport, apiPay: apiPay, apiList: apiList, apiCheck: apiCheck, apiPing: apiPing, apiReportNow: apiReportNow, mobileFa: mobileFa, storeMobiles: storeMobiles, storeContacts: storeContacts, nzs: nzs, hash6: hash6,
+    apiSetPaid: apiSetPaid, apiCancel: apiCancel, apiReverse: apiReverse, apiGet: apiGet, apiReport: apiReport, apiPay: apiPay, apiList: apiList, apiSearchInvoices: apiSearchInvoices, apiCheck: apiCheck, apiPing: apiPing, apiReportNow: apiReportNow, mobileFa: mobileFa, storeMobiles: storeMobiles, storeContacts: storeContacts, nzs: nzs, hash6: hash6,
     parseCustomerMessage: parseCustomerMessage, _makePdf: makePdf, _toCanvas: toCanvas
   };
 })(window);
