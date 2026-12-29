@@ -1,0 +1,23 @@
+---
+layout: null
+permalink: /admin-articles.json
+sitemap: false
+---
+[
+{% assign admin_articles = site.collections.articles.docs | sort: "date" | reverse %}
+{% for article in admin_articles %}
+  {
+    "path": {{ article.path | jsonify }},
+    "title": {{ article.title | jsonify }},
+    "description": {{ article.description | jsonify }},
+    "date": {{ article.date | date: "%Y-%m-%d %H:%M" | jsonify }},
+    "category": {{ article.category | jsonify }},
+    "slug": {{ article.slug | jsonify }},
+    "published": {{ article.published | default: true | jsonify }},
+    "cover": {{ article.cover | jsonify }},
+    "cover_alt": {{ article.cover_alt | jsonify }},
+    "tags": {{ article.tags | jsonify }},
+    "url": {{ article.url | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]
