@@ -235,6 +235,8 @@ const IDX = 'meta:idx';
 async function idxBuild(env) {
   const rows = {};
   (await listAll(env)).forEach((r) => { rows[r.code] = metaOf(r.m); });
+  const keys = Object.keys(rows);
+  if (keys.length > 1000) keys.sort((a, b) => (rows[b].ts || 0) - (rows[a].ts || 0)).slice(1000).forEach((k) => { delete rows[k]; });
   const v = { rows: rows };
   await env.INVOICES.put(IDX, JSON.stringify(v));
   return v;
@@ -286,8 +288,8 @@ function invoiceSearchNorm(value) {
     .replace(/[^\u0600-\u06FFa-z0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 async function searchInvoices(env, query) {
-  const q = invoiceSearchNorm(query);
-  if (q.length < 2) return { items: [] };
+  const terms = invoiceSearchNorm(query).split(' ').filter(Boolean);
+  if (!terms.length || terms.join('').length < 2) return { items: [] };
   const cut = Math.floor(Date.now() / 1000) - keepSec(env);
   const rows = (await listAll(env)).filter((r) => !r.m.ts || r.m.ts > cut)
     .sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0)).slice(0, 5000);
@@ -297,7 +299,8 @@ async function searchInvoices(env, query) {
     const det = rec.det || {};
     const itemText = (Array.isArray(det.items) ? det.items : []).map((it) => [it.t, it.o, it.q].join(' ')).join(' ');
     const searchText = [row.code, row.m.no, row.m.cust, det.ph, det.addr, itemText, det.msg, rec.note].join(' ');
-    return invoiceSearchNorm(searchText).includes(q) ? Object.assign({ code: row.code, det: det, searchText: searchText }, metaOf(row.m)) : null;
+    const normalized = invoiceSearchNorm(searchText);
+    return terms.every((term) => normalized.includes(term)) ? Object.assign({ code: row.code, det: det, searchText: searchText }, metaOf(row.m)) : null;
   });
   return { items: found.filter(Boolean).slice(0, 100) };
 }
