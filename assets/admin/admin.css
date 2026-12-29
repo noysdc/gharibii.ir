@@ -241,3 +241,32 @@ html[data-theme="dark"] .admin-login-card p,html[data-theme="dark"] .admin-modal
  .theme-toggle{min-height:36px;padding:5px 10px;font-size:12px}
  .admin-sidebar{top:74px}
 }
+
+/* اصلاح خوانایی فاکتورها و سلامت سرویس‌ها در حالت روز */
+body[data-theme="light"] .service-item{
+  background:rgba(255,255,255,.94);
+  border-color:#cbd9e3;
+  color:#263f52;
+  box-shadow:0 5px 16px rgba(35,58,76,.07);
+}
+body[data-theme="light"] .service-item strong{color:#263f52}
+body[data-theme="light"] .service-item small{color:#526b7e}
+body[data-theme="light"] .service-list .admin-error{color:#9b343b!important}
+body[data-theme="light"] .invoice-filters input{
+  background:#fff;
+  border:1px solid #c4d2dd;
+  color:#263b4d;
+}
+body[data-theme="light"] .invoice-filters input:focus,
+body[data-theme="light"] .invoice-filters select:focus{
+  outline:2px solid rgba(8,125,130,.22);
+  border-color:#087d82;
+}
+.invoice-list-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #2a3d4d;border-radius:10px;background:#101f2c}
+.invoice-list-tools strong{font-size:12px;color:#dce8ef}
+body[data-theme="light"] .invoice-list-tools{background:#f5f8fa;border-color:#d4e0e8}
+body[data-theme="light"] .invoice-list-tools strong{color:#314b5e}
+body[data-theme="light"] .invoice-detail-row>td{background:#f7fafc!important}
+body[data-theme="light"] .invoice-admin-detail{background:#fff;border-color:#dce5ec}
+body[data-theme="light"] .invoice-admin-detail b{color:#40596b}
+@media(max-width:700px){.invoice-list-tools{align-items:stretch}.invoice-list-tools .admin-btn{width:100%}}
