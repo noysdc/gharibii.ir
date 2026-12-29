@@ -13,7 +13,7 @@ sitemap: false
     "date": {{ article.date | date: "%Y-%m-%d %H:%M" | jsonify }},
     "category": {{ article.category | jsonify }},
     "slug": {{ article.slug | jsonify }},
-    "published": {{ article.published | default: true | jsonify }},
+    "published": {% if article.published == false %}false{% else %}true{% endif %},
     "cover": {{ article.cover | jsonify }},
     "cover_alt": {{ article.cover_alt | jsonify }},
     "tags": {{ article.tags | jsonify }},
