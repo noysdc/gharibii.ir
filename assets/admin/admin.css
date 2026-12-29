@@ -283,3 +283,23 @@ body[data-theme="light"] .product-admin-info .product-label{background:#eee7ff;b
 .group-product-actions>span{font-weight:800;color:#b9ffe0}
 body[data-theme="light"] .group-product-actions>span{color:#075b46}
 html[data-theme="dark"] .group-product-actions>span{color:#b9ffe0}
+
+
+/* پنجره ویرایش محصول: فقط یک منبع قیمت در هر لحظه */
+.admin-modal-card>label[hidden]{display:none!important}
+.admin-modal-card #group-wrap:not([hidden]),.admin-modal-card #price-wrap:not([hidden]){display:grid}
+.admin-modal-card #group-wrap select,.admin-modal-card #price-wrap input{width:100%;min-height:44px;font-size:14px;font-weight:700}
+.admin-modal-card #group-wrap select{line-height:1.7}
+.modal-product{background:#10202c;border:1px solid #31495b;color:#f1f6fa;min-width:0}
+.modal-product>div{min-width:0;flex:1}
+.modal-product strong{display:block;color:#f1f6fa;font-size:13px;font-weight:800;line-height:1.9;overflow-wrap:anywhere}
+.modal-product small{display:block;color:#b5c7d4;font-size:10px;line-height:1.8;overflow-wrap:anywhere;direction:ltr;text-align:right}
+.admin-modal-card>label{color:#c7d6e0;font-weight:700}
+.admin-modal-card h2{color:#f1f6fa;font-weight:800}
+body[data-theme="light"] .modal-product{background:#f1f6f8;border-color:#cfdae3;color:#24384a}
+body[data-theme="light"] .modal-product strong{color:#24384a}
+body[data-theme="light"] .modal-product small{color:#536c7e}
+body[data-theme="light"] .admin-modal-card>label{color:#344e61}
+body[data-theme="light"] .admin-modal-card h2{color:#20394c}
+body[data-theme="light"] .admin-modal-card #group-wrap select,body[data-theme="light"] .admin-modal-card #price-wrap input{background:#fff;color:#20394c;border-color:#c5d3de}
+html:not([data-theme="light"]) .admin-modal-card #group-wrap select,html:not([data-theme="light"]) .admin-modal-card #price-wrap input{background:#101c29;color:#f1f6fa;border-color:#42596c}
