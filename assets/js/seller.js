@@ -8,6 +8,7 @@
 
   var histOpen = false;
   var historyQuery = '', historySearchRows = null, historySearchTimer = null, historySearchSeq = 0;
+  var viewedInvoice = null, viewerBusy = false;
   var pickerSearchTimer = null;
   var feed = null, built = null, seq = 0, shown = PAGE, cat = '', query = '', busy = false, undoSnap = '', remote = Promise.resolve();
   var feedSyncing = null, lastFeedSyncAt = 0;
@@ -522,7 +523,7 @@
       return '<article class="h-row' + (attn ? ' h-attn' : '') + '">' +
         '<div class="h-head"><b class="h-no" dir="ltr">' + G.esc(x.no) + '</b><span class="h-chip h-' + st[0] + '">' + st[1] + '</span></div>' +
         '<div class="h-info"><span class="h-amount">' + G.money(x.total) + '</span>' + (meta ? '<small>' + meta + '</small>' : '') + extra + '</div>' +
-        '<div class="h-actions">' + pay +
+        '<div class="h-actions">' + '<button type="button" class="btn small btn-primary" data-hview="' + i + '">👁 مشاهده فاکتور</button>' + pay +
           (cancelled || x.reversed ? '' : '<button type="button" class="btn small" data-hopen="' + i + '" title="' + (x.paid ? 'ساخت فاکتور مکمل برای اقلام جدید (فاکتور پرداخت‌شده تغییر نمی‌کند)' : 'ویرایش و ساخت نسخهٔ بعدی') + '">' + (x.paid ? '＋ فاکتور مکمل' : '✎ ویرایش') + '</button>') +
           (cancelled && x.code ? '<button type="button" class="btn small" data-hreason="' + i + '">✎ ویرایش علت ابطال</button>' : '') +
           (x.paid && x.code ? '<button type="button" class="btn small btn-danger" data-hreverse="' + i + '">' + (x.reversed ? '✎ ویرایش لغو/بازپرداخت' : '↩️ لغو سفارش و ثبت بازپرداخت') + '</button>' : '') +
@@ -583,6 +584,67 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+
+  function closeInvoiceViewer() {
+    var box = $('invoice-viewer');
+    if (box) box.hidden = true;
+    viewedInvoice = null;
+    document.documentElement.classList.remove('invoice-viewer-open');
+  }
+  function showInvoiceViewer(inv) {
+    if (!inv) { G.toast('اطلاعات فاکتور قابل خواندن نیست.'); return; }
+    var ready = feed ? Promise.resolve(feed) : G.loadFeed(false).then(function (f) { feed = f; return f; }).catch(function () { return feed; });
+    ready.then(function () {
+      viewedInvoice = inv;
+      $('invoice-viewer-title').textContent = 'فاکتور ' + (inv.no || '');
+      G.renderSheet($('invoice-viewer-preview'), inv, feed, { live: false });
+      $('invoice-viewer').hidden = false;
+      document.documentElement.classList.add('invoice-viewer-open');
+    });
+  }
+  function viewHistoryInvoice(index, rows) {
+    var h = rows || readHist(), item = h[index];
+    if (!item) return;
+    if (item.code && G.apiOn()) {
+      G.apiGet(item.code).then(showInvoiceViewer, function () { G.toast('دریافت فاکتور از سرور ناموفق بود؛ اتصال یا رمز فروشنده را بررسی کنید.'); });
+      return;
+    }
+    var inv = item.tok ? G.unpack(item.tok) : null;
+    if (inv) { inv.code = item.code || ''; showInvoiceViewer(inv); return; }
+    G.toast('نسخهٔ کامل این فاکتور در دسترس نیست؛ اتصال سرور را بررسی کنید.');
+  }
+  function bindInvoiceViewer() {
+    $('invoice-viewer-close').addEventListener('click', closeInvoiceViewer);
+    $('invoice-viewer').addEventListener('click', function (e) { if (e.target === $('invoice-viewer')) closeInvoiceViewer(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('invoice-viewer').hidden) closeInvoiceViewer(); });
+    $('hv-text').addEventListener('click', function () {
+      if (!viewedInvoice) return;
+      var link = viewedInvoice.code ? G.invoiceUrl(viewedInvoice) : '';
+      G.copyText(G.buildText(viewedInvoice, feed, link)).then(function (ok) { G.toast(ok ? 'متن کامل فاکتور کپی شد.' : 'کپی متن انجام نشد.'); });
+    });
+    $('hv-link').addEventListener('click', function () {
+      if (!viewedInvoice) return;
+      var link = viewedInvoice.code ? G.shortUrl(viewedInvoice.code) : G.invoiceUrl(viewedInvoice);
+      G.copyText(link).then(function (ok) { G.toast(ok ? 'لینک فاکتور کپی شد.' : 'کپی لینک انجام نشد.'); });
+    });
+    $('hv-img').addEventListener('click', function () {
+      if (!viewedInvoice || viewerBusy) return;
+      viewerBusy = true; $('hv-img').disabled = true;
+      G.saveImage(viewedInvoice, feed).catch(function () { G.toast('ساخت عکس فاکتور ناموفق بود.'); }).then(function () { viewerBusy = false; $('hv-img').disabled = false; });
+    });
+    $('hv-pdf').addEventListener('click', function () {
+      if (!viewedInvoice || viewerBusy) return;
+      viewerBusy = true; $('hv-pdf').disabled = true;
+      G.savePdf(viewedInvoice, feed).catch(function () { G.toast('ساخت PDF فاکتور ناموفق بود.'); }).then(function () { viewerBusy = false; $('hv-pdf').disabled = false; });
+    });
+    $('hv-wa').addEventListener('click', function () {
+      if (!viewedInvoice) return;
+      if (!viewedInvoice.ph) { G.toast('شمارهٔ تماس مشتری برای ارسال واتساپ ثبت نشده است.'); return; }
+      var link = viewedInvoice.code ? G.invoiceUrl(viewedInvoice) : '';
+      G.openWhatsApp(G.phoneToWa(viewedInvoice.ph), G.buildText(viewedInvoice, feed, link));
+    });
+  }
+
   /* ---------- آیتم دلخواه (چیزی که در فهرست سایت نیست) ---------- */
   function openCustom() {
     var f = $('custom-form'), b = $('btn-custom');
@@ -633,6 +695,7 @@
 
   /* ---------- رویدادها ---------- */
   function bind() {
+    bindInvoiceViewer();
     $('f-cust').addEventListener('input', function (e) { st.cust = e.target.value; dirty(); });
     $('f-phone').addEventListener('input', function (e) { st.phone = e.target.value; dirty(); });
     $('f-addr').addEventListener('input', function (e) { st.addr = e.target.value; dirty(); });
@@ -765,7 +828,7 @@
     $('history').addEventListener('click', function (e) {
       if (e.target.closest('[data-hmore]')) { histOpen = !histOpen; renderHistory(); return; }
       var h = historyQuery && historySearchRows ? historySearchRows : readHist();
-      var o = e.target.closest('[data-hopen]'), c = e.target.closest('[data-hcopy]'), d = e.target.closest('[data-hdel]'), pd = e.target.closest('[data-hpaid]');
+      var o = e.target.closest('[data-hopen]'), v = e.target.closest('[data-hview]'), c = e.target.closest('[data-hcopy]'), d = e.target.closest('[data-hdel]'), pd = e.target.closest('[data-hpaid]');
       var ok = e.target.closest('[data-hok]'), cancel = e.target.closest('[data-hcancel]');
       var reasonEdit = e.target.closest('[data-hreason]'), reverse = e.target.closest('[data-hreverse]');
       var jprev=e.target.closest('[data-jprev]'), jnext=e.target.closest('[data-jnext]'), jdate=e.target.closest('[data-jdate]');
@@ -781,6 +844,7 @@
         G.apiCancel(target.code,{reason:reason,date:stt.date}).then(function(){cancelFormState=null;G.toast(stt.edit?'اطلاعات ابطال به‌روزرسانی شد.':'فاکتور با تاریخ انتخابی باطل شد.');syncList();},function(err){G.toast(err&&err.data&&err.data.error==='bad_cancel_date'?'تاریخ انتخابی معتبر نیست.':'ثبت اطلاعات ابطال انجام نشد.');saveBtn.disabled=false;saveBtn.textContent='ثبت اطلاعات';});
         return;
       }
+      if (v) { viewHistoryInvoice(Number(v.getAttribute('data-hview')), h); return; }
       if (reasonEdit) { openCancelForm(Number(reasonEdit.getAttribute('data-hreason')),true); return; }
       if (reverse) {
         var vx = h[Number(reverse.getAttribute('data-hreverse'))];
