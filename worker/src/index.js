@@ -1007,7 +1007,7 @@ export default {
         return reply(req, env, { items: items });
       }
       if (path === '/report' && req.method === 'GET') {
-        if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
+        if (!authed(req, env) && !admAuth(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
         const text = await makeReport(env, url.searchParams.get('period') === 'month' ? 'month' : 'week', new Date());
         let sent = null, archived = null;
         if (url.searchParams.get('save') === '1') { archived = await saveReportArchive(env, url.searchParams.get('period') === 'month' ? 'month' : 'week', text, new Date(), null); if(archived.saved)await admAudit(env,'report_saved',{id:archived.id,year:archived.year,period:url.searchParams.get('period')==='month'?'month':'week'}); }
