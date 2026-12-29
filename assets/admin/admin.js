@@ -30,6 +30,7 @@ var m=x.meta||{},r=x.invoice||{},d=r.det||{},td=r.adminDetails||{},its=Array.isA
 var hay=normInvoiceSearch([x.code,m.no,m.cust,d.cust,d.ph,d.addr,m.total,its,JSON.stringify(td),r.paid&&r.paid.ref,r.cancelled&&r.cancelled.reason,r.reversal&&r.reversal.reason].join(' '));
 return (!q||hay.indexOf(q)>=0)&&(!statusFilter||invoiceStatusKey(x)===statusFilter);
 });
+if(window.GharibiAdminInvoiceView)window.GharibiAdminInvoiceView.setRows(a);
 if($('invoice-count'))$('invoice-count').textContent=fa(a.length)+' فاکتور از '+fa(invoices.length)+' فاکتور دریافت‌شده';
 $('invoice-list').innerHTML=a.length?'<table class="admin-table"><thead><tr><th>کد / شماره</th><th>مشتری و تماس</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ صدور</th><th>دسترسی</th></tr></thead><tbody>'+a.map(function(x,i){
 var m=x.meta||{},r=x.invoice||{},d=r.det||{},td=r.adminDetails||{},items=Array.isArray(td.items)&&td.items.length?td.items:(Array.isArray(d.items)?d.items:[]),status=invoiceStatus(x);
