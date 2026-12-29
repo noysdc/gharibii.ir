@@ -31,3 +31,17 @@
 
 /* فهرست محصولات دسته‌بندی‌شده و باز/بسته‌شونده */
 .product-category-accordion{border:1px solid #2a3c4c;border-radius:14px;background:#111d2a;margin:0 0 12px;overflow:hidden}.product-category-accordion>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-weight:700}.product-category-accordion>summary::-webkit-details-marker{display:none}.product-category-accordion>summary:after{content:'＋';color:#e8c65a;font-size:18px}.product-category-accordion[open]>summary:after{content:'−'}.product-category-accordion>summary small{color:#91a5b7;font-weight:400;margin-inline-start:auto;margin-inline-end:12px}.product-category-accordion>.admin-products{padding:0 12px 12px}.admin-btn.danger{background:#512b31;color:#ffd9dd;border:1px solid #78414a}.report-admin-row>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+
+
+/* اصلاح نهایی فهرست محصولات: جست‌وجوی واضح و کنترل آکاردئون دسته‌ها */
+.products-toolbar{align-items:center;flex-wrap:wrap;padding:12px;border:1px solid #2b4051;border-radius:13px;background:#132230}
+.products-toolbar #product-search{display:block!important;visibility:visible!important;opacity:1!important;min-height:44px;flex:1 1 300px;width:100%;color:#f1f6fa}
+.products-toolbar #product-search::placeholder{color:#91a6b7;opacity:1}
+.product-list-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.product-category-list{display:grid;gap:10px}
+.product-category-accordion>summary{min-height:54px;user-select:none}
+.product-category-accordion>summary:hover{background:#192b3a}
+.product-category-accordion>.admin-products{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px}
+.product-empty{padding:16px;border:1px dashed #40576a;border-radius:12px;color:#a9bac7}
+@media(max-width:1000px){.product-category-accordion>.admin-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.products-toolbar{align-items:stretch}.products-toolbar #product-search{flex-basis:100%}.product-list-controls{width:100%}.product-list-controls .admin-btn{flex:1}.product-category-accordion>.admin-products{grid-template-columns:1fr}}
