@@ -144,3 +144,7 @@ body[data-theme="light"] .admin-page-heading{border-color:#dce4eb}
 body[data-theme="light"] .admin-toast{box-shadow:0 8px 30px #1b30401c}
 body[data-theme="light"] .theme-toggle{white-space:nowrap}
 @media(max-width:700px){body[data-theme="light"] .admin-top{background:rgba(255,255,255,.94)}}
+
+.report-export-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.report-admin-row>div:last-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media(max-width:680px){.report-admin-row{align-items:flex-start;gap:10px;flex-direction:column}.report-admin-row>div:last-child{justify-content:flex-start}.report-export-actions .admin-btn{flex:1 1 auto}}
