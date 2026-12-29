@@ -270,3 +270,16 @@ body[data-theme="light"] .invoice-detail-row>td{background:#f7fafc!important}
 body[data-theme="light"] .invoice-admin-detail{background:#fff;border-color:#dce5ec}
 body[data-theme="light"] .invoice-admin-detail b{color:#40596b}
 @media(max-width:700px){.invoice-list-tools{align-items:stretch}.invoice-list-tools .admin-btn{width:100%}}
+
+
+/* خوانایی قیمت و لیبل محصولات در هر دو پوسته */
+.product-admin-info .product-price{display:inline-flex;align-items:center;min-height:30px;padding:5px 10px;border-radius:9px;font-size:13px;font-weight:800;line-height:1.5;letter-spacing:0;color:#075b46;background:#d9f6e9;border:1px solid #9bdcc1;text-shadow:none;white-space:nowrap}
+.product-admin-info .product-status{font-weight:700;white-space:nowrap}
+.product-admin-info .product-label{display:inline-flex;align-items:center;max-width:100%;margin-top:7px;padding:3px 9px;border-radius:999px;background:#eee7ff;border:1px solid #c9b6f4;color:#56338e;font-size:10px;font-weight:800}
+html[data-theme="dark"] .product-admin-info .product-price{color:#b9ffe0;background:#123d32;border-color:#28785e}
+html[data-theme="dark"] .product-admin-info .product-label{background:rgba(139,92,246,.18);border-color:rgba(190,160,255,.38);color:#e4d5ff}
+body[data-theme="light"] .product-admin-info .product-price{color:#075b46;background:#d9f6e9;border-color:#9bdcc1}
+body[data-theme="light"] .product-admin-info .product-label{background:#eee7ff;border-color:#c9b6f4;color:#56338e}
+.group-product-actions>span{font-weight:800;color:#b9ffe0}
+body[data-theme="light"] .group-product-actions>span{color:#075b46}
+html[data-theme="dark"] .group-product-actions>span{color:#b9ffe0}
