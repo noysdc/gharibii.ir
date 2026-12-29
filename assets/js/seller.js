@@ -803,7 +803,9 @@
         if (!G.apiOn()) {
           var local = readHist(), qn = nz(historyQuery).split(' ').filter(Boolean);
           historySearchRows = local.filter(function (x) {
-            var fields = nz([x.no,x.code,x.cust,x.phone,x.addr,x.searchText].join(' '));
+            var det = x.det || {}, items = Array.isArray(x.items) ? x.items : (Array.isArray(det.items) ? det.items : []);
+            var itemText = items.map(function (it) { return [it.t,it.title,it.o,it.q].join(' '); }).join(' ');
+            var fields = nz([x.no,x.code,x.cust,x.phone,x.ph,x.addr,x.searchText,det.ph,det.addr,det.msg,itemText].join(' '));
             return qn.every(function (term) { return fields.indexOf(term) >= 0; });
           });
           renderHistory(); return;
@@ -814,7 +816,8 @@
             return { no:m.no || m.code, code:m.code, rev:m.rv || 1, ts:m.ts, exp:m.exp, cust:m.cust || '',
               total:m.total || 0, paid:!!m.paid, pvia:m.pv?'zp':'', pref:m.rf || '', rep:m.rp || 0, ok:!!m.ck,
               cancelled:!!m.cancelled, cancelAt:m.ca || 0, reversed:!!m.reversed, refundStatus:m.refundStatus || '',
-              refundAmount:m.refundAmount || 0, cancelReason:m.cr || '', det:m.det || {}, searchText:m.searchText || '' };
+              refundAmount:m.refundAmount || 0, cancelReason:m.cr || '', det:m.det || {},
+              phone:(m.det && m.det.ph) || '', addr:(m.det && m.det.addr) || '', searchText:m.searchText || '' };
           });
           renderHistory();
         }, function () {
