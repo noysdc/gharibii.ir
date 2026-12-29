@@ -55,7 +55,28 @@ return '<tr><td>'+esc(x.code)+'<small>'+esc(m.no||'')+'</small></td><td>'+esc(d.
 function persianYear(){try{return Number(new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',timeZone:'Asia/Tehran'}).format(new Date()))}catch(e){return 1405}}
 function initYears(){var y=persianYear();$('export-year').innerHTML=Array.from({length:8},function(_,i){return '<option value="'+(y-i)+'">'+fa(y-i)+'</option>'}).join('')}
 function download(name,data,type){var u=URL.createObjectURL(new Blob([data],{type:type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},1200)}
-async function exportInvoices(fmt){var y=$('export-year').value;$('export-status').textContent='در حال دریافت آرشیو…';$('csv').disabled=$('json').disabled=true;try{var d=await api('/admin/invoices/export?year='+y);if(fmt==='json')download('gharibii-invoices-'+y+'.json',JSON.stringify(d,null,2),'application/json;charset=utf-8');else{var rows=[['کد','زمان','نام','تلفن','آدرس','مبلغ','پرداخت','ابطال','اقلام']];(d.items||[]).forEach(function(x){var v=x.invoice||{},det=v.det||v,m=x.meta||v.m||{},its=(det.items||v.items||[]).map(function(i){return (i.t||'')+' × '+(i.q||1)+' '+(i.o||'')}).join(' | ');rows.push([x.code,m.ts?new Date(m.ts*1000).toISOString():'',m.cust||det.cust||'',det.ph||'',det.addr||'',m.total||v.total||0,m.paid?'بله':'خیر',m.cancelled?'بله':'خیر',its])});var csv='\uFEFF'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');download('gharibii-invoices-'+y+'.csv',csv,'text/csv;charset=utf-8')}$('export-status').textContent=fa(d.count)+' فاکتور دانلود شد.'}catch(e){$('export-status').textContent='خطا: '+e.message}finally{$('csv').disabled=$('json').disabled=false}}
+async function exportInvoices(fmt){
+var y=$('export-year').value;
+$('export-status').textContent='در حال دریافت آرشیو…';
+$('csv').disabled=$('json').disabled=true;
+try{
+var d=await api('/admin/invoices/export?year='+y);
+if(fmt==='json')download('gharibii-invoices-'+y+'.json',JSON.stringify(d,null,2),'application/json;charset=utf-8');
+else{
+var rows=[['کد فاکتور','شماره فاکتور','زمان صدور','نام مشتری','تلفن','آدرس','وضعیت','جمع کالاها','تخفیف','ارسال و گمرک','مبلغ نهایی','کد پیگیری','زمان پرداخت','علت ابطال','اقلام']];
+(d.items||[]).forEach(function(x){
+var v=x.invoice||{},det=v.det||{},td=v.adminDetails||{},m=x.meta||v.m||{},items=Array.isArray(td.items)&&td.items.length?td.items:(det.items||v.items||[]);
+var itemText=items.map(function(it){var q=it.q||1,p=Number(it.p||0),line=Number(it.lineTotal||p*q);return (it.t||it.title||'کالا')+' × '+q+(it.o?' ('+it.o+')':'')+(p>0?' · '+p+' تومان · جمع '+line+' تومان':'')}).join(' | ');
+var paidAt=v.paid&&v.paid.at?new Date(v.paid.at*1000).toISOString():'';
+rows.push([x.code,m.no||'',m.ts?new Date(m.ts*1000).toISOString():'',m.cust||td.customer||det.cust||'',det.ph||td.phone||'',det.addr||td.address||'',invoiceStatus(x),td.subtotal||0,td.discount||0,td.shipping||0,m.total||td.total||0,v.paid&&v.paid.ref||m.rf||'',paidAt,v.cancelled&&v.cancelled.reason||m.cr||'',itemText]);
+});
+var csv='\uFEFF'+rows.map(function(row){return row.map(function(v){var s=String(v==null?'':v);if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+download('gharibii-invoices-'+y+'.csv',csv,'text/csv;charset=utf-8');
+}
+$('export-status').textContent=fa(d.count)+' فاکتور دانلود شد.';
+}catch(e){$('export-status').textContent='خطا: '+e.message}
+finally{$('csv').disabled=$('json').disabled=false}
+}
 async function loadAnalytics(){try{var d=await api('/admin/analytics?days='+$('days').value);days=d.items||[];renderAnalytics()}catch(e){$('chart').textContent=e.message}}
 function renderAnalytics(){var total=0,unique=0,pages={};days.forEach(function(x){total+=x.views||0;unique+=x.unique||0;Object.keys(x.pages||{}).forEach(function(k){pages[k]=(pages[k]||0)+x.pages[k]})});$('analytics-stats').innerHTML=[['بازدید صفحات',total],['نشست یکتا (تقریبی)',unique],['روزهای گزارش',days.length],['صفحات بازدیدشده',Object.keys(pages).length]].map(function(x){return '<div class="admin-stat"><small>'+x[0]+'</small><strong>'+fa(x[1])+'</strong></div>'}).join('');var max=Math.max(1,...days.map(function(x){return x.views||0}));$('chart').innerHTML=days.map(function(x){return '<div class="chart-col" title="'+esc(x.day)+' · '+fa(x.views)+'"><i style="height:'+Math.max(2,(x.views||0)/max*85)+'%"></i><small>'+esc((x.day||'').slice(5))+'</small></div>'}).join('');$('top-pages').innerHTML=Object.entries(pages).sort(function(a,b){return b[1]-a[1]}).slice(0,15).map(function(x){return '<div class="top-page"><span dir="ltr">'+esc(x[0])+'</span><strong>'+fa(x[1])+'</strong></div>'}).join('')||'هنوز آماری ثبت نشده است.'}
 async function health(){try{var h=await api('/admin/health');$('connection-state').textContent='اتصال برقرار';githubWriteEnabled=!!h.github;if($('groups')&&groups.length)renderGroups();$('services').innerHTML=[['Cloudflare Worker','فعال'],['KV فاکتورها',h.kv?'متصل':'نامتصل'],['GitHub API',h.github?'متصل':'ناموفق'],['آمار بازدید','ثبت از زمان فعال‌سازی']].map(function(x){return '<div class="service-item"><strong>'+x[0]+' · '+x[1]+'</strong></div>'}).join('')+'<div class="service-item"><strong>فهرست محصولات · '+(h.productFeedError?'خطا: '+esc(h.productFeedError):fa(h.productCount)+' محصول')+'</strong></div>'+(h.githubError?'<p class="admin-error">جزئیات GitHub: '+esc(h.githubError)+'</p>':'')}catch(e){$('connection-state').textContent='خطای اتصال';$('services').textContent=e.message}}
