@@ -229,7 +229,7 @@ function metaOf(m) {
     reversed: m.reversed ? 1 : 0, ra: num(m.ra), refundStatus: clip(m.refundStatus, 24), refundAmount: num(m.refundAmount), refundNote: clip(m.refundNote, 240), cr: clip(m.cr, 240), rr: clip(m.rr, 240) };     /* rv نسخه | pv پرداخت با درگاه | rf کد پیگیری | rp اعلام مشتری | ck بررسی‌شدهٔ فروشنده */
 }
 /* ماندگاری فاکتورها در KV (پیش‌فرض ۱۸۰ روز؛ با متغیر INVOICE_KEEP_DAYS قابل تغییر). متن فاکتورها در تلگرام پاک نمی‌شود. */
-const keepSec = (env) => Math.max(30, Number(env.INVOICE_KEEP_DAYS) || 180) * 86400;
+const keepSec = (env) => Math.max(30, Number(env.INVOICE_KEEP_DAYS) || 365) * 86400;
 /* ایندکس فاکتورهای اخیر (یک کلید): لیست مشترک فروشنده‌ها بدون عملیات list گران KV */
 const IDX = 'meta:idx';
 async function idxBuild(env) {
@@ -247,8 +247,8 @@ async function idxSet(env, code, m) {
   const v = await idxRead(env);
   v.rows[code] = metaOf(m);
   const keys = Object.keys(v.rows);
-  if (keys.length > 300) {
-    keys.sort((a, b) => (v.rows[b].ts || 0) - (v.rows[a].ts || 0)).slice(300).forEach((k) => { delete v.rows[k]; });
+  if (keys.length > 1000) {
+    keys.sort((a, b) => (v.rows[b].ts || 0) - (v.rows[a].ts || 0)).slice(1000).forEach((k) => { delete v.rows[k]; });
   }
   await env.INVOICES.put(IDX, JSON.stringify(v));
 }
@@ -275,6 +275,31 @@ async function listAll(env) {
     cursor = r.cursor;
   }
   return out;
+}
+
+function invoiceSearchNorm(value) {
+  return String(value == null ? '' : value).toLowerCase()
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/ة/g, 'ه')
+    .replace(/[\u064b-\u065f\u0670]/g, '').replace(/[\u200c\u200d]/g, ' ')
+    .replace(/[^\u0600-\u06FFa-z0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
+}
+async function searchInvoices(env, query) {
+  const q = invoiceSearchNorm(query);
+  if (q.length < 2) return { items: [] };
+  const cut = Math.floor(Date.now() / 1000) - keepSec(env);
+  const rows = (await listAll(env)).filter((r) => !r.m.ts || r.m.ts > cut)
+    .sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0)).slice(0, 5000);
+  const found = await mapLimit(rows, 12, async (row) => {
+    const rec = await getRec(env, row.code);
+    if (!rec) return null;
+    const det = rec.det || {};
+    const itemText = (Array.isArray(det.items) ? det.items : []).map((it) => [it.t, it.o, it.q].join(' ')).join(' ');
+    const searchText = [row.code, row.m.no, row.m.cust, det.ph, det.addr, itemText, det.msg, rec.note].join(' ');
+    return invoiceSearchNorm(searchText).includes(q) ? Object.assign({ code: row.code, det: det, searchText: searchText }, metaOf(row.m)) : null;
+  });
+  return { items: found.filter(Boolean).slice(0, 100) };
 }
 
 /* ---------- گزارش‌ها ---------- */
@@ -875,12 +900,18 @@ export default {
         if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
         return await createInvoice(req, env, ctx);
       }
+      if (path === '/invoices/search' && req.method === 'GET') {
+        if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
+        const q = url.searchParams.get('q') || '';
+        if (q.trim().length < 2) return reply(req, env, { items: [] });
+        return reply(req, env, await searchInvoices(env, q));
+      }
       if (path === '/invoices' && req.method === 'GET') {
         if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
         const v = url.searchParams.get('rebuild') === '1' ? await idxBuild(env) : await idxRead(env);
         const cut = Math.floor(Date.now() / 1000) - keepSec(env);
         const items = Object.keys(v.rows).map((c) => Object.assign({ code: c }, v.rows[c])).filter((r) => !r.ts || r.ts > cut)
-          .sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 60);
+          .sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 500);
         return reply(req, env, { items: items });
       }
       if (path === '/report' && req.method === 'GET') {
