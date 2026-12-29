@@ -440,6 +440,24 @@ function reportText(title, s, e) {
     '🚫 ابطال فاکتور پرداخت‌نشده: ' + fa(e.cancelledCount) + ' — ' + money(e.cancelledSum) + '\n' +
     '📉 خالص جریان وجه این دوره: ' + money(e.net);
 }
+function reportArchiveParts(period, now) {
+  const t = tehran(now), year = Number(t.y), month = Number(t.mo), day = Number(t.d);
+  if (period === 'month') { const y = month === 1 ? year - 1 : year, m = month === 1 ? 12 : month - 1; return { year: String(y), id: 'month-' + y + '-' + String(m).padStart(2, '0'), label: y + '/' + String(m).padStart(2, '0') }; }
+  return { year: String(year), id: 'week-' + year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0'), label: t.y + '/' + t.mo + '/' + t.d };
+}
+async function saveReportArchive(env, period, text, now, delivery) {
+  const p = reportArchiveParts(period, now), key = 'reports:' + p.year + ':' + p.id;
+  const old = await env.INVOICES.get(key, { type: 'json' }).catch(() => null);
+  if (old) return { saved: false, duplicate: true, id: p.id, year: p.year, report: old };
+  const record = { id: p.id, year: p.year, period: period, label: p.label, createdAt: Math.floor(now.getTime() / 1000), text: text, delivery: delivery || null };
+  await env.INVOICES.put(key, JSON.stringify(record)); return { saved: true, duplicate: false, id: p.id, year: p.year, report: record };
+}
+async function listReportArchive(env, year) {
+  let cursor, keys = [];
+  do { const page = await env.INVOICES.list({ prefix: 'reports:' + year + ':', limit: 1000, cursor }); keys = keys.concat(page.keys || []); cursor = page.cursor; if (keys.length > 2000) break; } while (cursor);
+  const rows = await mapLimit(keys, 20, async (k) => await env.INVOICES.get(k.name, { type: 'json' }).catch(() => null));
+  return rows.filter(Boolean).sort((a,b) => b.createdAt - a.createdAt);
+}
 async function makeReport(env, period, now) {
   const all = await listAll(env), nowSec = Math.floor(now.getTime() / 1000);
   let startSec, endSec = nowSec, label;
@@ -900,7 +918,8 @@ async function adminRoute(req,env,url,path){
   if(path==='/admin/health'&&req.method==='GET'){let github=false,githubError='',productCount=0,productFeedError='';if(env.GITHUB_TOKEN){try{await admGh(env,'/contents/_data/price_groups.yml?ref=main');github=true;}catch(e){githubError=String(e&&e.message||e);}}else githubError='Secret با نام GITHUB_TOKEN در این Worker موجود نیست';try{const site=String(env.SITE_URL||'https://gharibii.ir').replace(/\/+$/,'');const r=await fetch(site+'/seller-data.json?t='+Date.now(),{headers:{'Cache-Control':'no-cache'}});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();productCount=Array.isArray(d.products)?d.products.length:0;if(!Array.isArray(d.products))throw new Error('ساختار products معتبر نیست');}catch(e){productFeedError=String(e&&e.message||e);}return admJson(req,{ok:true,kv:!!env.INVOICES,github:github,githubError:githubError,productCount:productCount,productFeedError:productFeedError});}
   if(path==='/admin/products'&&req.method==='GET'){const sites=[String(env.SITE_URL||'https://gharibii.ir').replace(/\/+$/,''),'https://gharibii.ir','https://www.gharibii.ir'].filter((v,i,a)=>v&&a.indexOf(v)===i);let last='فایل seller-data.json پیدا نشد';for(const site of sites){try{const r=await fetch(site+'/seller-data.json?t='+Date.now(),{headers:{'Cache-Control':'no-cache'}});if(!r.ok){last='seller-data.json در '+site+' پاسخ '+r.status+' داد';continue;}const d=await r.json();if(!d||!Array.isArray(d.products)){last='ساختار seller-data.json معتبر نیست';continue;}return admJson(req,{products:d.products,count:d.products.length,source:site+'/seller-data.json'});}catch(e){last=String(e&&e.message||e);}}throw new Error('دریافت فهرست محصولات ناموفق بود: '+last);}
   if(path==='/admin/groups'&&req.method==='GET'){const f=await admRead(env,'_data/price_groups.yml');return admJson(req,{groups:admGroups(f.text)});}
-  if(path==='/admin/products/update'&&req.method==='POST'){const b=await req.json(),file=String(b.file||''),group=String(b.group||'');if(!/^_products\/[a-z0-9-]+\/[a-z0-9-]+\.md$/.test(file)||!/^[\w-]{1,60}$/.test(group))return admJson(req,{error:'invalid_product'},400);const gf=await admRead(env,'_data/price_groups.yml');if(b.mode!=='out_of_stock'&&!admGroups(gf.text).some(x=>x.key===group&&!x.out_of_stock))return admJson(req,{error:'unknown_group'},400);const old=await admRead(env,file),f={out_of_stock:'false',price_formatted:'""'};if(b.mode==='group'){f.price='""';f.price_group='"'+group+'"';}else if(b.mode==='individual'){const n=Number(b.price);if(!Number.isSafeInteger(n)||n<1||n>100000000000)return admJson(req,{error:'bad_price'},400);f.price='"'+n+'"';f.price_group='"'+group+'"';}else if(b.mode==='contact'){f.price='"0"';f.price_group='"'+group+'"';}else if(b.mode==='out_of_stock'){f.price='""';f.price_group='"out_of_stock"';f.out_of_stock='true';}else return admJson(req,{error:'bad_mode'},400);const next=admSetFront(old.text,f);if(next===old.text)return admJson(req,{ok:true,unchanged:true});const r=await admWrite(env,file,old,next,'مدیریت قیمت محصول از پنل غریبی');return admJson(req,{ok:true,commit:r.commit&&r.commit.sha||'',file:file});}
+  if(path==='/admin/reports'&&req.method==='GET'){const year=String(url.searchParams.get('year')||'');if(!/^\\d{4}$/.test(year))return admJson(req,{error:'bad_year'},400);return admJson(req,{year:year,items:await listReportArchive(env,year)});}
+  if(path==='/admin/products/update'&&req.method==='POST'){const b=await req.json(),file=String(b.file||''),group=String(b.group||''),title=String(b.title||'').trim();if(!/^_products\/[a-z0-9-]+\/[a-z0-9-]+\.md$/.test(file)||!/^[\w-]{1,60}$/.test(group))return admJson(req,{error:'invalid_product'},400);const gf=await admRead(env,'_data/price_groups.yml');if(b.mode!=='out_of_stock'&&!admGroups(gf.text).some(x=>x.key===group&&!x.out_of_stock))return admJson(req,{error:'unknown_group'},400);const old=await admRead(env,file),f={out_of_stock:'false',price_formatted:'""'};if(title){if(title.length>180)return admJson(req,{error:'bad_title'},400);f.title=admYamlQuote(title);}if(b.mode==='group'){f.price='""';f.price_group='"'+group+'"';}else if(b.mode==='individual'){const n=Number(b.price);if(!Number.isSafeInteger(n)||n<1||n>100000000000)return admJson(req,{error:'bad_price'},400);f.price='"'+n+'"';f.price_group='"'+group+'"';}else if(b.mode==='contact'){f.price='"0"';f.price_group='"'+group+'"';}else if(b.mode==='out_of_stock'){f.price='""';f.price_group='"out_of_stock"';f.out_of_stock='true';}else return admJson(req,{error:'bad_mode'},400);const next=admSetFront(old.text,f);if(next===old.text)return admJson(req,{ok:true,unchanged:true});const r=await admWrite(env,file,old,next,'مدیریت قیمت محصول از پنل غریبی');return admJson(req,{ok:true,commit:r.commit&&r.commit.sha||'',file:file});}
   if(path==='/admin/groups/update'&&req.method==='POST'){const b=await req.json(),k=String(b.key||''),n=Number(b.price);if(!/^[\w-]{1,60}$/.test(k)||!Number.isSafeInteger(n)||n<0||n>100000000000)return admJson(req,{error:'bad_price'},400);const old=await admRead(env,'_data/price_groups.yml'),next=admSetGroup(old.text,k,n),r=await admWrite(env,'_data/price_groups.yml',old,next,'به‌روزرسانی گروه قیمت از پنل غریبی');return admJson(req,{ok:true,commit:r.commit&&r.commit.sha||''});}
   if(path==='/admin/invoices'&&req.method==='GET')return admJson(req,{items:await admInvoices(env,false)});
   if(path==='/admin/invoices/export'&&req.method==='GET'){const y=String(url.searchParams.get('year')||'');if(!/^\d{4}$/.test(y))return admJson(req,{error:'bad_year'},400);let cursor,keys=[],count=0;do{const r=await env.INVOICES.list({prefix:'inv:',limit:1000,cursor});keys=keys.concat(r.keys||[]);cursor=r.cursor;count+=r.keys?r.keys.length:0;if(count>20000)return admJson(req,{error:'too_many_records'},413);}while(cursor);const items=[];for(let i=0;i<keys.length;i+=20){const batch=await Promise.all(keys.slice(i,i+20).map(async k=>{const r=await env.INVOICES.getWithMetadata(k.name,{type:'json'});if(!r||!r.value)return null;const m=r.metadata||r.value.m||{},ts=Number(m.ts||(r.value.m&&r.value.m.ts)||0);return ts&&admYear(ts)===y?{code:k.name.slice(4),meta:m,invoice:Object.assign({},r.value,{adminDetails:admTokenDetails(r.value)})}:null;}));items.push(...batch.filter(Boolean));}items.sort((a,b)=>(a.meta.ts||0)-(b.meta.ts||0));return admJson(req,{year:y,count:items.length,items});}
@@ -967,13 +986,14 @@ export default {
       if (path === '/report' && req.method === 'GET') {
         if (!authed(req, env)) return reply(req, env, { error: 'unauthorized' }, 401);
         const text = await makeReport(env, url.searchParams.get('period') === 'month' ? 'month' : 'week', new Date());
-        let sent = null;
+        let sent = null, archived = null;
+        if (url.searchParams.get('save') === '1') archived = await saveReportArchive(env, url.searchParams.get('period') === 'month' ? 'month' : 'week', text, new Date(), null);
         if (url.searchParams.get('send') === '1') {
           const tg = await sendTelegram(env, text, true);
           const em = await sendEmail(env, text, true);
           sent = { telegram: tg, email: em };
         }
-        return reply(req, env, { text: text, sent: sent });
+        return reply(req, env, { text: text, sent: sent, archived: archived });
       }
       if (path === '/pay/callback' && req.method === 'GET') return await payCallback(req, env, ctx, url);
       const m = path.match(/^\/invoices\/([^/]+)(\/report|\/pay|\/check|\/cancel|\/reverse)?$/);
@@ -1026,12 +1046,12 @@ export default {
       try {
         if (weekdayTehran(now) === 'Sat') {
           log.purged = await purgeOld(env, log.at);
-          const x = await makeReport(env, 'week', now);
-          log.sent.push({ week: { telegram: await sendTelegram(env, x, true), email: await sendEmail(env, x, true) } });
+          const x = await makeReport(env, 'week', now), p = reportArchiveParts('week', now), old = await env.INVOICES.get('reports:' + p.year + ':' + p.id);
+          if (!old) { const delivery = { telegram: await sendTelegram(env, x, true), email: await sendEmail(env, x, true) }; await saveReportArchive(env, 'week', x, now, delivery); log.sent.push({ week: delivery }); } else log.sent.push({ week: { skipped: 'already_archived' } });
         }
         if (t.d === '01') {
-          const x = await makeReport(env, 'month', now);
-          log.sent.push({ month: { telegram: await sendTelegram(env, x, true), email: await sendEmail(env, x, true) } });
+          const x = await makeReport(env, 'month', now), p = reportArchiveParts('month', now), old = await env.INVOICES.get('reports:' + p.year + ':' + p.id);
+          if (!old) { const delivery = { telegram: await sendTelegram(env, x, true), email: await sendEmail(env, x, true) }; await saveReportArchive(env, 'month', x, now, delivery); log.sent.push({ month: delivery }); } else log.sent.push({ month: { skipped: 'already_archived' } });
         }
       } catch (e) { log.error = String(e && e.message || e); }
       try { await env.INVOICES.put('meta:lastcron', JSON.stringify(log)); } catch (e) {}
