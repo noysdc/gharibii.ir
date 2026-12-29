@@ -15,7 +15,7 @@ function openInvoice(index){
  inv.reversal=raw.reversal||(meta.reversed?{reason:meta.rr||'',refund:{status:meta.refundStatus||'',amount:meta.refundAmount||0}}:null);
  current=inv;
  var ready=feed?Promise.resolve(feed):G.loadFeed(false).then(function(f){feed=f;return f});
- ready.then(function(f){G.renderSheet($('admin-invoice-preview'),current,f,{live:false});$('admin-invoice-viewer-title').textContent='فاکتور '+(current.no||row.code);$('admin-invoice-viewer').hidden=false;document.documentElement.classList.add('invoice-viewer-open')}).catch(function(){toast('دریافت اطلاعات محصولات برای نمایش فاکتور ناموفق بود.')});
+ ready.then(function(f){G.resolve(current);G.renderSheet($('admin-invoice-preview'),current,f,{live:false});$('admin-invoice-viewer-title').textContent='فاکتور '+(current.no||row.code);$('admin-invoice-viewer').hidden=false;document.documentElement.classList.add('invoice-viewer-open')}).catch(function(){toast('دریافت اطلاعات محصولات برای نمایش فاکتور ناموفق بود.')});
 }
 function runExport(kind){
  if(!current||busy)return;busy=true;
