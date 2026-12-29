@@ -5,3 +5,7 @@
 
 /* Admin v2: detailed invoice rows */
 .invoice-admin-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:14px;background:rgba(255,255,255,.035);border-radius:12px;line-height:1.8}.invoice-admin-detail>div{min-width:0;overflow-wrap:anywhere}.invoice-admin-items{grid-column:1/-1}.invoice-admin-items ul{margin:8px 0;padding-right:22px}.invoice-detail-row>td{padding:10px!important;background:rgba(255,255,255,.025)}.admin-table td small{display:block;opacity:.7;margin-top:4px}.invoice-admin-detail b{color:var(--admin-muted,#aab2bf)}
+
+/* Admin v3: invoice actions, filters and explicit read-only state */
+.invoice-filters{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:9px;margin:0 0 14px}.invoice-filters input,.invoice-filters select{width:100%;min-width:0;background:#101c29;border:1px solid #34495a;border-radius:10px;color:#e8eef5;padding:12px;font:inherit;font-size:13px}.admin-warning{padding:10px 12px;border:1px solid #6d5630;border-radius:10px;background:#3b3020;color:#f4d28d;line-height:1.9;margin:10px 0!important}.group-edit input:disabled,.group-edit button:disabled{opacity:.45;cursor:not-allowed}.invoice-admin-detail a{color:#8bd5d0;text-decoration:underline}.invoice-admin-detail button{margin-right:6px}
+@media(max-width:700px){.invoice-filters{grid-template-columns:1fr}.admin-table{min-width:680px}}
